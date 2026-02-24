@@ -32,7 +32,7 @@ Add a **ResonanceRuntime** node to your scene (e.g. under the root or a persiste
 
 ### 2. Add ResonanceProbeVolume
 
-Add a **ResonanceProbeVolume** where reverb should be sampled—typically in the center of the room or area. This volume defines the probe layout for baked reverb.
+Add a **ResonanceProbeVolume** where reverb should be sampled-typically in the center of the room or area. This volume defines the probe layout for baked reverb.
 
 ### 3. Add ResonanceGeometry
 
