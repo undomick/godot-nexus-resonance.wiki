@@ -10,7 +10,7 @@
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `listener_valid` | bool | true | When true, path validation runs. When false, pathing is skipped entirely (saves CPU). On Windows, pathing is also crash-protected when listener is unreachable—ghost games work without changing this. Set to false only when you explicitly want to disable pathing (e.g. debug camera in geometry) to save CPU. |
+| `listener_valid` | bool | true | When true, path validation runs. When false, pathing is skipped entirely (saves CPU). On Windows, pathing is also crash-protected when listener is unreachable-ghost games work without changing this. Set to false only when you explicitly want to disable pathing (e.g. debug camera in geometry) to save CPU. |
 
 ---
 
