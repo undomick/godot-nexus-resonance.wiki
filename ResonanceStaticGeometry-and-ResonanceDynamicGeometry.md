@@ -2,7 +2,7 @@
 
 ## Overview
 
-Both inherit from **ResonanceGeometry**, which exposes mesh triangles to Steam Audio for occlusion, transmission, and reverb. Normally must be a direct child of a MeshInstance3D. When `geometry_override` is set, a MeshInstance3D parent is not required—a child of any Node3D suffices.
+Both inherit from **ResonanceGeometry**, which exposes mesh triangles to Steam Audio for occlusion, transmission, and reverb. Normally must be a direct child of a MeshInstance3D. When `geometry_override` is set, a MeshInstance3D parent is not required-a child of any Node3D suffices.
 
 - **ResonanceStaticGeometry**: For walls, floors, ceilings, and other non-moving objects. Included in baked static scene export.
 - **ResonanceDynamicGeometry**: For doors, moving platforms, and other animated objects. Excluded from static scene export; mesh exported separately.
@@ -17,7 +17,7 @@ Both inherit from **ResonanceGeometry**, which exposes mesh triangles to Steam A
 |----------|------|-------------|
 | `material` | ResonanceMaterial | Acoustic material for this surface. Controls absorption (low/mid/high), scattering, and transmission. Use presets from addons/nexus_resonance/materials/ (e.g. concrete, glass, wood). |
 | `mesh_asset` | ResonanceGeometryAsset | Pre-exported mesh data for dynamic geometry. When set and dynamic=true, loads via iplStaticMeshLoad for better stability and faster runtime. Assigned automatically when using Export Dynamic Mesh. |
-| `geometry_override` | Mesh | Optional simplified mesh for Steam Audio. When set, used instead of the parent MeshInstance3D's mesh for export and runtime. Use e.g. BoxMesh for complex geometry to reduce polygon count. When geometry_override is set, a MeshInstance3D parent is not required—the node can be a child of any Node3D. |
+| `geometry_override` | Mesh | Optional simplified mesh for Steam Audio. When set, used instead of the parent MeshInstance3D's mesh for export and runtime. Use e.g. BoxMesh for complex geometry to reduce polygon count. When geometry_override is set, a MeshInstance3D parent is not required-the node can be a child of any Node3D. |
 | `show_geometry_override_in_viewport` | bool | When true and geometry_override is set, shows the override mesh as a semi-transparent green overlay in the editor viewport. Disable to reduce clutter. |
 | `dynamic` | bool | When true, geometry is updated for moving/rotating objects. Enable path_validation_enabled on ResonancePlayer when using dynamic geometry that can block baked paths. |
 
