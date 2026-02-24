@@ -9,8 +9,8 @@ Nexus Resonance adds editor tools under **Tools → Nexus Resonance** and viewpo
 | **Export Static Scene** | Ctrl+Shift+E | Export static ResonanceGeometry (dynamic=false) to merged asset. Creates/updates ResonanceStaticScene. |
 | **Export Dynamic Meshes** | Ctrl+Shift+D | Export all ResonanceDynamicGeometry nodes to mesh assets. |
 | **Bake All Probe Volumes** | Ctrl+Shift+B | Bake all ResonanceProbeVolume nodes in the current scene. |
-| **Clear Probe Batches** | — | Clear probe batches from ResonanceServer. Use when switching scenes or cleaning up. |
-| **Unlink Probe Volume References** | — | Clear `pathing_probe_volume` refs from ResonancePlayer nodes. Run before deleting Probe Volumes to avoid engine errors. |
+| **Clear Probe Batches** | - | Clear probe batches from ResonanceServer. Use when switching scenes or cleaning up. |
+| **Unlink Probe Volume References** | - | Clear `pathing_probe_volume` refs from ResonancePlayer nodes. Run before deleting Probe Volumes to avoid engine errors. |
 
 ## Probe Volume Toolbar (when selected)
 
