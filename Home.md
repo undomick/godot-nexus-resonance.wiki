@@ -30,9 +30,9 @@ Nexus Resonance uses **Steam Audio** (Phonon) by Valve. The GDExtension bundles 
 
 ## Acknowledgements
 
-- **[Steam Audio](https://github.com/ValveSoftware/steam-audio)** (Valve) – Apache License 2.0 – Physics-based audio engine
-- **[godot-cpp](https://github.com/godotengine/godot-cpp)** – MIT License – Godot C++ bindings for GDExtension
-- **[GUT](https://github.com/bitwes/Gut)** (Godot Unit Test) – MIT License – Unit testing framework
+- **[Steam Audio](https://github.com/ValveSoftware/steam-audio)** (Valve) - Apache License 2.0 - Physics-based audio engine
+- **[godot-cpp](https://github.com/godotengine/godot-cpp)** - MIT License - Godot C++ bindings for GDExtension
+- **[GUT](https://github.com/bitwes/Gut)** (Godot Unit Test) - MIT License - Unit testing framework
 
 ---
 
