@@ -24,10 +24,10 @@ Nexus Resonance uses Steam Audio's processing block size and Godot's output buff
 For low-latency scenarios (e.g. VR, music production):
 
 1. Set `audio_frame_size` to 256 in ResonanceRuntimeConfig.
-2. Reduce Output Latency in Project Settings (e.g. 5–10 ms).
+2. Reduce Output Latency in Project Settings (e.g. 5-10 ms).
 3. Monitor CPU usage; increase values if you see dropouts.
 
 ## See Also
 
 - [ResonanceRuntimeConfig](../audio_resonance_tool/addons/nexus_resonance/scripts/resonance_runtime_config.gd) – `audio_frame_size`
-- [Debug-and-Visualization](Debug-and-Visualization.md) – Audio instrumentation for dropout debug
+- [Debug-and-Visualization](Debug-and-Visualization.md) - Audio instrumentation for dropout debug
