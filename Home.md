@@ -10,7 +10,7 @@ Nexus Resonance brings professional spatial audio to your Godot projects. It is 
 
 ### Physics-Based Occlusion
 
-Sound sources are occluded by geometry in real time. Walls, doors, and obstacles block or attenuate audio based on their acoustic properties. No manual setup of occlusion zones—geometry with assigned materials defines the acoustic environment automatically.
+Sound sources are occluded by geometry in real time. Walls, doors, and obstacles block or attenuate audio based on their acoustic properties. No manual setup of occlusion zones-geometry with assigned materials defines the acoustic environment automatically.
 
 ### Reverb & Reflections
 
