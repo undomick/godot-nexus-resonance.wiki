@@ -1,0 +1,169 @@
+# ResonanceRuntime and ResonanceRuntimeConfig
+
+## Overview
+
+**ResonanceRuntime** is the scene configuration node for Nexus Resonance. It initializes and drives the audio engine, handles ResonanceServer init, listener fallback when no ResonanceListener is present, reverb bus activator, pathing/reflection debug visualization, and notifies probe volumes when config changes.
+
+**ResonanceRuntimeConfig** is the runtime configuration resource. Create or link it in the ResonanceRuntime node. Structure aligned with Steam Audio Settings for compatibility.
+
+---
+
+## ResonanceRuntime (Node)
+
+Add via **Add Child Node → ResonanceRuntime**. Assign a ResonanceRuntimeConfig resource (create new or link existing) for runtime settings.
+
+### Properties
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `runtime` | ResonanceRuntimeConfig | auto-created | Runtime configuration resource. Create or link .tres. Auto-created default if empty. |
+| `debug_overlay_visible` | bool | false | Show debug overlay (audio frame size, etc.) in game. |
+| `debug_sources` | bool | false | Draw source rays for debugging. Requires ResonanceServer debug support. |
+
+### Methods
+
+| Method | Description |
+|--------|-------------|
+| `get_config_dict()` | Returns config dict for init_audio_engine. Merges runtime config with node's debug flags (debug_occlusion, debug_reflections, debug_pathing). |
+
+### Listener Updates
+
+- When no **ResonanceListener** is in the scene, ResonanceRuntime uses the active Camera3D as fallback: position, forward (-Z), up (Y).
+- ResonanceServer is ticked each frame; listener position is updated from camera or ResonanceListener.
+
+### Usage Tips
+
+- Place one ResonanceRuntime per scene (typically as child of root or main game node).
+- Changes to `runtime` at runtime may require a game restart to take effect.
+- Debug overlay shows audio frame size and activator instrumentation when `debug_overlay_visible` is true.
+
+---
+
+## ResonanceRuntimeConfig (Resource)
+
+Create or link in ResonanceRuntime node. Structure aligned with Steam Audio Settings.
+
+### Signals
+
+| Signal | Parameters | Description |
+|--------|------------|-------------|
+| `reflection_type_changed` | `new_type: int` | Emitted when reflection_type changes. |
+| `pathing_enabled_changed` | `enabled: bool` | Emitted when pathing_enabled changes. |
+
+### HRTF Settings
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `perspective_correction_enabled` | bool | false | Enable perspective correction for spatialized sound in third-person. |
+| `perspective_correction_factor` | float | 1.0 | Perspective correction factor (0.5–2.0). 1.0 = calibrated for 30–32 inch desktop monitor. |
+| `reverb_binaural` | bool | true | Apply binaural rendering to reverb for headphone playback. |
+| `use_virtual_surround` | bool | false | Use virtual surround instead of HRTF. Simpler, less accurate. |
+| `hrtf_sofa_asset` | ResonanceSOFAAsset | null | Custom SOFA HRTF. Import .sofa or create ResonanceSOFAAsset + load_from_file(). Null = default embedded HRTF. |
+| `hrtf_interpolation_bilinear` | bool | false | Bilinear HRTF interpolation. Smoother than nearest, slightly more CPU. |
+
+### Ray Tracer Settings
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `audio_frame_size` | int | 512 | Steam Audio processing block size. 256 = lower latency, more CPU. 512 = typical Godot mix. 1024 = higher latency, less CPU. |
+| `ambisonic_order` | int | 1 | Ambisonic order for reverb encoding. 1st/2nd/3rd Order. Higher = more spatial detail, more CPU. |
+| `simulation_cpu_cores_percent` | float | 0.05 | Fraction of CPU cores for realtime raytracing (0–1). 0.05 = 5%. |
+| `max_reverb_duration` | float | 2.0 | Max reverb tail duration in seconds. Longer tails need more memory and CPU. |
+
+### Occlusion Settings
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `occlusion_type` | int | 1 | **Raycast (0)** = thin walls. **Volumetric (1)** = thick geometry. |
+
+### Real-time Reflections Settings
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `realtime_rays` | int | 0 | Realtime raytracing rays. 0 = baked only. 64–8192 = realtime. Requires Embree on host; Android = 0. |
+| `realtime_bounces` | int | 4 | Realtime reflection bounces per ray (1–64). |
+| `realtime_simulation_duration` | float | 2.0 | Reverb tail length (seconds) for realtime simulation. |
+| `use_radeon_rays` | bool | false | Use Radeon Rays (GPU) instead of Embree for realtime raytracing. |
+| `opencl_device_type` | int | 0 | OpenCL device type when use_radeon_rays: GPU (0), CPU (1), Any (2). |
+| `opencl_device_index` | int | 0 | OpenCL device index (0=first matching device). Use when multiple GPUs present. |
+| `realtime_irradiance_min_distance` | float | 0.1 | Min distance for irradiance sampling. Lower = finer detail at close range. Only when Realtime Rays > 0. |
+| `realtime_num_diffuse_samples` | int | 32 | Diffuse samples per reflection point (8–64). |
+
+### Baked Reverb Settings
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `reverb_influence_radius` | float | 10000.0 | Baked reverb influence radius in meters. Probes beyond this do not affect listener. |
+| `reverb_max_distance` | float | 0.0 | Max reverb distance (0 = unlimited). Attenuates reverb beyond this. |
+
+### Baked Pathing Settings
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `pathing_enabled` | bool | false | Enable pathing (multi-path sound propagation). Requires baked pathing in Probe Volumes. |
+| `pathing_normalize_eq` | bool | true | Normalize EQ on path effect output. Prevents pathing from sounding too bright. |
+
+### Simulation Update Settings
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `simulation_update_interval` | float | 0.1 | Direct runs every tick; Reflections+Pathing only when this many seconds elapsed. 0 = every tick (smoother pathing, more CPU). |
+
+### Reflection Effect Settings
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `reflection_type` | int | 0 | **Convolution (0)** = full IR. **Parametric (1)** = fast. **Hybrid (2)** = balanced. **TrueAudio Next (3)** = AMD GPU only. |
+
+### Hybrid Reverb Settings
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `hybrid_reverb_transition_time` | float | 1.0 | Length (seconds) of IR used for convolution before parametric tail. Only when reflection_type is Hybrid. |
+| `hybrid_reverb_overlap_percent` | int | 25 | Overlap percent (0–100) for crossfade between convolution and parametric parts. |
+
+### Reverb Output
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `reverb_transmission_amount` | float | 1.0 | How much transmission damps reverb (0–1). 0 = no damping. 1 = full damping (reverb scaled by wall transparency). |
+
+### Physics
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `transmission_type` | int | 1 | **FreqIndependent (0)** = faster. **FreqDependent (1)** = realistic through materials. |
+| `geometry_update_throttle` | int | 4 | Throttle dynamic geometry transform updates (1–16). Reduces CPU with animated objects. |
+| `simulation_tick_throttle` | int | 1 | Throttle simulation tick: run audio simulation every Nth frame (1–8). |
+
+### Debug
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `debug_reflections` | bool | false | Visualize reflection rays (listener origin) when Realtime Rays > 0. Requires ResonanceListener in scene. |
+| `debug_pathing` | bool | false | Visualize pathing rays (source-to-listener paths). Requires pathing_enabled and baked pathing. |
+| `context_validation` | bool | false | Enable Steam Audio context validation (extra API checks). Use for debugging. Reduces performance. |
+| `context_simd_level` | int | -1 | SIMD level cap: -1=default (AVX512), 0=AVX512, 1=AVX2, 2=AVX, 3=SSE4, 4=SSE2. Lower = more CPU compatible. |
+
+### Methods
+
+| Method | Description |
+|--------|-------------|
+| `get_effective_realtime_rays(realtime_rays: int, os_name: String)` | Returns effective realtime_rays for the given OS. Android has no Embree, so always 0. |
+| `get_config()` | Returns config dictionary for init_audio_engine. Includes sample_rate from AudioServer. |
+| `create_default()` | Creates a default runtime config for editor/fallback when no ResonanceRuntime in scene. |
+
+---
+
+## Baked vs Realtime Reflections
+
+- **Baked**: Probes are baked in the editor; reverb is sampled at runtime. Requires ResonanceProbeVolume. No CPU cost for raytracing.
+- **Realtime**: `realtime_rays` > 0. Requires Embree on host. Android has no Embree → always 0.
+
+---
+
+## Pathing
+
+- Requires `pathing_enabled` in ResonanceRuntimeConfig.
+- Requires baked pathing data in Probe Volumes (Bake Pathing in toolbar).
+- Pathing visibility params (bake_pathing_vis_range, bake_pathing_radius, bake_pathing_threshold) come from ResonanceBakeConfig on the first Probe Volume in the scene.

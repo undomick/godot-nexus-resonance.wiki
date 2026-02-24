@@ -1,0 +1,140 @@
+# ResonancePlayer and ResonancePlayerConfig
+
+## Overview
+
+**ResonancePlayer** extends `AudioStreamPlayer3D` and replaces it for spatial audio sources that interact with Steam Audio geometry. Assign a **ResonancePlayerConfig** to enable occlusion, distance attenuation, air absorption, directivity, and pathing. When `player_config` is null, behaves as a normal AudioStreamPlayer3D (no Resonance processing).
+
+---
+
+## ResonancePlayer (extends AudioStreamPlayer3D)
+
+### Properties
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `player_config` | ResonancePlayerConfig | Per-source config. When set, enables Steam Audio processing (occlusion, reverb, pathing, etc.). When null, acts as plain AudioStreamPlayer3D. |
+| `pathing_probe_volume` | NodePath | Optional ResonanceProbeVolume to use for path finding. Empty = use first loaded volume with pathing. Only used when player_config is set. **Note:** Deleting a probe volume that is still referenced here can trigger a Godot engine error. Clear this property manually before deleting the volume if needed. |
+
+### Methods
+
+| Method | Description |
+|--------|-------------|
+| `play_stream(from_position: float = 0.0)` | Starts playback with Resonance processing. Only applies when player_config is set. |
+
+### Occlusion
+
+- Occlusion is controlled per-source via `player_config.occlusion_samples` (1–64 rays) and `max_transmission_surfaces` (1–256).
+- Uses the occlusion type from ResonanceRuntimeConfig (Raycast vs Volumetric).
+
+### Directivity
+
+- Enable `directivity_enabled` in ResonancePlayerConfig.
+- Sound projects along negative Z-axis (Forward).
+- `directivity_weight`: 0 = Omnidirectional, 1 = Dipole (figure-8).
+- `directivity_power`: Sharpness (0–4). 0 = broad cone, 4 = narrow beam.
+
+### Pathing Probe Volume
+
+- `pathing_probe_volume` lets you assign a specific Probe Volume for path finding.
+- If empty, the first loaded volume with pathing data is used.
+- Use when multiple Probe Volumes exist and you want a source to use a specific one.
+
+### Perspective Correction
+
+- Per-source override via `perspective_correction_override`: Use Global (-1), Disabled (0), Enabled (1).
+- When Enabled, `perspective_factor` (0.5–2.0) is used for on-screen position mapping.
+
+---
+
+## ResonancePlayerConfig (Resource)
+
+Per-source configuration. Create or link in ResonancePlayer. Save as .tres for reusable presets. Falls back to member vars when null. Structure aligned with Steam Audio Source.
+
+### Distance / Attenuation
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `min_distance` | float | 1.0 | Distance (meters) at which sound is at full volume. Closer than this: no attenuation. |
+| `max_distance` | float | 500.0 | Max distance (meters) for attenuation. Sound reaches minimum volume at this range. |
+| `attenuation_mode` | int | 0 | **Inverse (0)** = physics-based (1/distance). **Linear (1)** = linear falloff. **Curve (2)** = custom attenuation_curve. |
+| `attenuation_curve` | Curve | null | Custom attenuation curve. X = normalized distance (0..1), Y = volume. Used when attenuation_mode is Curve. |
+
+### Direct Sound
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `source_radius` | float | 1.0 | Radius of the sound source in meters. Affects occlusion and diffraction. |
+| `air_absorption_enabled` | bool | true | Enable distance-based air absorption. Distant sounds appear muffled. |
+| `air_absorption_input` | int | 0 | **Simulation (0)** = physics-based. **User Defined (1)** = use low/mid/high sliders. |
+| `air_absorption_low` | float | 1.0 | Low-band (≤800 Hz) EQ. 0 = fully attenuated, 1 = no change. Only when air_absorption_input is User Defined. |
+| `air_absorption_mid` | float | 1.0 | Mid-band (800 Hz–8 kHz) EQ. |
+| `air_absorption_high` | float | 1.0 | High-band (≥8 kHz) EQ. |
+
+### Directivity
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `directivity_enabled` | bool | false | If enabled, the sound source becomes directional. Projects along negative Z-axis (Forward). |
+| `directivity_weight` | float | 0.0 | Shape: 0 = Omnidirectional, 1 = Dipole (figure-8). Intermediate = blend. |
+| `directivity_power` | float | 1.0 | Sharpness of the directivity pattern. 0 = broad cone, 4 = narrow beam. |
+
+### Output
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `direct_binaural_override` | int | -1 | Per-source binaural override. **Use Global (-1)** = follow RuntimeConfig.reverb_binaural. **Disabled (0)** = panning. **Enabled (1)** = force HRTF. |
+| `spatial_blend` | float | 1.0 | Blend between unspatialized (0) and fully 3D spatialized (1). Diegetic vs. non-diegetic mix. |
+| `use_ambisonics_encode` | bool | false | Encode point source to Ambisonics before binaural. For Ambisonic mix scenarios. Usually leave disabled. |
+
+### Occlusion
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `occlusion_samples` | int | 64 | Number of rays per source for volumetric occlusion (1–64). Higher = smoother; lower = less CPU. |
+| `max_transmission_surfaces` | int | 32 | Max surfaces for sound transmission through walls (1–256). Higher = more accuracy; lower = less CPU. |
+
+### Pathing
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `path_validation_enabled` | bool | true | Validates baked pathing data each frame. Paths checked for occlusion by dynamic geometry. |
+| `find_alternate_paths` | bool | true | When a baked path is occluded, real-time path finding searches for alternate routes. |
+
+### Mix Levels
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `direct_mix_level` | float | 1.0 | Volume of the direct (line-of-sight) sound path. Range 0–10. 1.0 = nominal. |
+| `reflections_mix_level` | float | 1.0 | Volume of reflections and reverb. Range 0–10. |
+| `pathing_mix_level` | float | 1.0 | Volume of pathing (multi-path propagation). Range 0–10. Requires baked pathing data. |
+| `pathing_occ_scale` | float | 1.0 | Pathing gain multiplier. 1.0 = full level. Range 0–10. |
+
+### Hybrid Reverb
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `reflections_eq_low` | float | 1.0 | Per-source EQ multiplier for low band. 1.0 = no change. Only when runtime reflection_type is Hybrid. |
+| `reflections_eq_mid` | float | 1.0 | Per-source EQ multiplier for mid band. |
+| `reflections_eq_high` | float | 1.0 | Per-source EQ multiplier for high band. |
+| `reflections_delay` | int | -1 | Samples before parametric part starts. -1 = use simulation value. |
+
+### Spatialization
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `perspective_correction_override` | int | -1 | Per-source perspective correction. **Use Global (-1)** = follow RuntimeConfig. **Disabled (0)** = off. **Enabled (1)** = force on for this source. |
+| `perspective_factor` | float | 1.0 | Factor for on-screen position mapping (0.5–2.0). 1.0 = calibrated for 30–32 inch monitor. Used when Enabled; ignored when Use Global. |
+
+### Methods
+
+| Method | Description |
+|--------|-------------|
+| `create_default()` | Creates default player config for sources without one assigned. |
+
+---
+
+## Usage Tips
+
+- Use `player_config` = null for simple 3D sources that don't need occlusion/reverb.
+- Enable `path_validation_enabled` when using dynamic geometry that can block baked paths.
+- Save ResonancePlayerConfig as .tres to reuse across multiple sources (e.g. "footsteps.tres", "gunfire.tres").
