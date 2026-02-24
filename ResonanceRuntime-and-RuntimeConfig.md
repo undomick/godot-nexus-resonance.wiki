@@ -10,7 +10,7 @@
 
 ## ResonanceRuntime (Node)
 
-Add via **Add Child Node → ResonanceRuntime**. Assign a ResonanceRuntimeConfig resource (create new or link existing) for runtime settings.
+Add via **Add Child Node -> ResonanceRuntime**. Assign a ResonanceRuntimeConfig resource (create new or link existing) for runtime settings.
 
 ### Properties
 
