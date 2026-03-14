@@ -39,3 +39,4 @@ Use **Tools → Nexus Resonance → Export Static Scene** to:
 - Place one ResonanceStaticScene per scene (typically at root or as child of main level node).
 - Run **Export Static Scene** before baking probes; the bake uses the exported asset.
 - Ensure ResonanceStaticScene is in the scene tree when the game runs (ResonanceRuntime collects it via ResonanceSceneUtils.collect_resonance_static_scenes).
+- **Sub-scenes**: When using room/sub-scenes with ResonanceStaticScene, export from the **main scene** where the room is instantiated. That way geometry uses world coordinates. If you export from the sub-scene file, the asset has local coordinates; at runtime the global transform of ResonanceStaticScene is applied automatically when loading.

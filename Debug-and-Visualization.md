@@ -1,36 +1,35 @@
 # Debug and Visualization
 
-Nexus Resonance provides a debug overlay, ray visualization, and the ResonanceLogger for troubleshooting.
+Nexus Resonance provides a debug overlay, ray visualization, the ResonanceLogger, and an optional performance overlay for troubleshooting.
 
 ## Debug Overlay
 
-When **ResonanceRuntime** → `debug_overlay_visible` is true, a debug overlay appears in-game showing:
+Press **F3** in-game to toggle the debug overlay. It shows:
 
 - **Server Status** – Output direct/reverb, reflection type, realtime rays, init state.
-- **Audio Instrumentation** – Per-player dropout debug (input_dropped, output_underrun, late_mix, etc.).
+- **Audio Instrumentation** – Per-player dropout debug (input_dropped, output_underrun, late_mix, etc.). Shows stats even when idle (useful for bursty sources like footsteps). Enable **Exclude From Debug** on ResonancePlayer to hide from the list.
 - **Reverb Bus (Convolution)** – Mixer feeds, effect process stats, activator state.
-- **Log (ResonanceLogger)** – Filterable log with category checkboxes.
+- **Log (ResonanceLogger)** – Filterable log with category checkboxes. Log panel opens expanded by default.
 
 The overlay is added as a child of ResonanceRuntime when the scene runs.
 
-## Occlusion / Reflection / Path Ray Visualization
+## Occlusion / Reflection Ray Visualization
 
-### Debug Reflections (Realtime Rays)
+### Debug Sources (ResonanceRuntime)
 
-- Enable **Realtime Rays** (64+) in ResonanceRuntimeConfig → Ray Tracer Settings.
-- Enable **Debug Reflections** in ResonanceRuntimeConfig → Debug.
-- Add a **ResonanceListener** (e.g. under Camera3D).
-
-Geometry from ResonanceGeometry or re-exported static scenes is used for ray visualization. Rays are drawn from the listener origin.
-
-### Debug Pathing
-
-- Enable **debug_pathing** in ResonanceRuntimeConfig.
-- Requires `pathing_enabled` and baked pathing in probe data.
+- Enable **debug_sources** on ResonanceRuntime to visualize both occlusion rays and reflection rays.
+- **Occlusion**: Draws rays from sources; requires ResonanceServer debug support.
+- **Reflection (Realtime Rays)**: Requires **Realtime Rays** (64+) in ResonanceRuntimeConfig, ResonanceListener in scene, and `debug_sources` enabled.
 
 ### Debug Occlusion (Physics Fallback)
 
-The **DebugVisualizer** node uses Godot Physics raycasts (not Steam Audio geometry). For accurate audio debugging, use **Debug Occlusion** on ResonanceRuntime, which draws lines from actual C++ raycast data.
+The **DebugVisualizer** node uses Godot Physics raycasts (not Steam Audio geometry). For accurate audio debugging, use **debug_sources** on ResonanceRuntime, which draws lines from actual C++ raycast data.
+
+## Performance Overlay
+
+- Enable **performance_overlay_enabled** on ResonanceRuntime.
+- Press **F4** in-game to toggle the performance overlay (FPS, frame time, physics time).
+- Independent from the debug overlay; can be shown without opening the debug overlay.
 
 ## ResonanceLogger
 
@@ -42,12 +41,13 @@ See [Project-Settings](Project-Settings.md) for logger configuration.
 
 | Issue | Solution |
 |-------|----------|
-| **Debug Reflection Rays** | Enable Realtime Rays (64+) in ResonanceRuntimeConfig and Debug Reflections. Add ResonanceListener. |
+| **Debug Reflection Rays** | Enable Realtime Rays (64+) in ResonanceRuntimeConfig and debug_sources on ResonanceRuntime. Add ResonanceListener. |
 | **Probes not visible** | Select ResonanceProbeVolume and enable the "Viz" toggle in the toolbar. Ensure GDExtension is loaded. |
 | **Probe batch rejected / no reverb** | Baked reflection type must match runtime (see [Probe-Runtime-Compatibility](Probe-Runtime-Compatibility.md)). Or pathing enabled but no pathing baked; disable pathing or re-bake with Pathing enabled. |
 
 ## See Also
 
+- [Debugging](Debugging.md) – Vollständige Anleitung zum Debuggen (Steam-Audio-Validierung, Logging, Export)
 - [Project-Settings](Project-Settings.md) – Logger settings
 - [Probe-Runtime-Compatibility](Probe-Runtime-Compatibility.md) – Reflection type matching
 - [Audio-Buffer-and-Latency](Audio-Buffer-and-Latency.md) – Dropout debugging

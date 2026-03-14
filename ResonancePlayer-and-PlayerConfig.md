@@ -12,6 +12,7 @@
 
 | Property | Type | Description |
 |----------|------|-------------|
+| `bus` | StringName | Audio bus for direct and pathing output (inherited from AudioStreamPlayer3D). Default: Master. Route to any bus for flexible mixing (Unity parity). |
 | `player_config` | ResonancePlayerConfig | Per-source config. When set, enables Steam Audio processing (occlusion, reverb, pathing, etc.). When null, acts as plain AudioStreamPlayer3D. |
 | `pathing_probe_volume` | NodePath | Optional ResonanceProbeVolume to use for path finding. Empty = use first loaded volume with pathing. Only used when player_config is set. **Note:** Deleting a probe volume that is still referenced here can trigger a Godot engine error. Clear this property manually before deleting the volume if needed. |
 
@@ -82,6 +83,8 @@ Per-source configuration. Create or link in ResonancePlayer. Save as .tres for r
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
+| `reverb_bus_override` | int | -1 | **Use Global (-1)** = use ResonanceRuntimeConfig.reverb_bus_name. **Custom (0)** = use reverb_bus_name below. Note: Convolution mode uses a global reverb bus; per-source override applies when supported. |
+| `reverb_bus_name` | StringName | ResonanceReverb | Bus for reverb when reverb_bus_override is Custom. Type bus name (must exist in Audio Bus Layout). |
 | `direct_binaural_override` | int | -1 | Per-source binaural override. **Use Global (-1)** = follow RuntimeConfig.reverb_binaural. **Disabled (0)** = panning. **Enabled (1)** = force HRTF. |
 | `spatial_blend` | float | 1.0 | Blend between unspatialized (0) and fully 3D spatialized (1). Diegetic vs. non-diegetic mix. |
 | `use_ambisonics_encode` | bool | false | Encode point source to Ambisonics before binaural. For Ambisonic mix scenarios. Usually leave disabled. |
@@ -107,7 +110,6 @@ Per-source configuration. Create or link in ResonancePlayer. Save as .tres for r
 | `direct_mix_level` | float | 1.0 | Volume of the direct (line-of-sight) sound path. Range 0–10. 1.0 = nominal. |
 | `reflections_mix_level` | float | 1.0 | Volume of reflections and reverb. Range 0–10. |
 | `pathing_mix_level` | float | 1.0 | Volume of pathing (multi-path propagation). Range 0–10. Requires baked pathing data. |
-| `pathing_occ_scale` | float | 1.0 | Pathing gain multiplier. 1.0 = full level. Range 0–10. |
 
 ### Hybrid Reverb
 

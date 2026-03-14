@@ -1,16 +1,20 @@
 # ResonanceAudioEffect
 
-ResonanceAudioEffect is an [AudioEffect](https://docs.godotengine.org/en/stable/classes/class_audioeffect.html) that processes the reverb bus. It is added automatically to the **ResonanceReverb** bus when the plugin initializes.
+ResonanceAudioEffect is an [AudioEffect](https://docs.godotengine.org/en/stable/classes/class_audioeffect.html) that processes the reverb bus. It is added automatically to the configured reverb bus when the plugin initializes (editor) or when ResonanceRuntime starts (runtime).
 
 ## Auto-Configuration
 
-The plugin (`plugin.gd`) sets up the bus and effect in `_setup_audio_bus()`:
+The plugin and ResonanceRuntime set up the bus and effect:
 
-- Creates the **ResonanceReverb** bus if it does not exist.
+- Creates the reverb bus if it does not exist (name configurable; send target = `bus`).
 - Adds a ResonanceAudioEffect instance to the bus.
-- Ensures the bus sends to Master (critical for convolution reverb to reach speakers).
+- Sends reverb output to `bus` (same as Direct+Pathing).
 
-No manual configuration is typically needed.
+**Configurable via**:
+- **Project Settings**: `audio/nexus_resonance/reverb_bus_name` (editor default).
+- **ResonanceRuntimeConfig**: `reverb_bus_name` (per-scene override; empty = use Project Settings default).
+
+No manual configuration is typically needed; default remains "ResonanceReverb" and sends to `bus` (default Master).
 
 ## Reflection Type Behavior
 
