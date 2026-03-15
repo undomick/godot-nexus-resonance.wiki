@@ -1,6 +1,6 @@
 # ResonanceSOFAAsset and SOFA Import
 
-Nexus Resonance supports custom HRTFs from [SOFA](https://www.sofaconventions.org/) (Spatially Oriented Format for Acoustics) files for binaural playback.
+Nexus Resonance supports custom HRTFs from [SOFA](https://www.sofaconventions.org/) (Spatially Oriented Format for Acoustics) files for binaural playback. Steam Audio requires the **SimpleFreeFieldHRIR** convention; other SOFA formats will not work.
 
 ## ResonanceSOFAAsset
 
@@ -38,4 +38,4 @@ Imported files are saved as `.tres` (ResonanceSOFAAsset). The importer also save
 
 ## See Also
 
-- [ResonanceRuntimeConfig](../audio_resonance_tool/addons/nexus_resonance/scripts/resonance_runtime_config.gd) - `hrtf_sofa_asset`
+- [ResonanceRuntime-and-RuntimeConfig](ResonanceRuntime-and-RuntimeConfig.md) - `hrtf_sofa_asset` in ResonanceRuntimeConfig

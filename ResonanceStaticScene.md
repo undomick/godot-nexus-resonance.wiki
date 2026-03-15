@@ -2,7 +2,7 @@
 
 ## Overview
 
-**ResonanceStaticScene** is a scene-level component holding the exported static geometry for bake and runtime. Analog to Unity's SteamAudioStaticMesh. It holds the merged static geometry asset produced by **Export Meshes to Steam Audio**.
+**ResonanceStaticScene** is a scene-level component holding the exported static geometry for bake and runtime. Analog to Unity's SteamAudioStaticMesh. It holds the merged static geometry asset produced by **Project → Tools → Nexus Resonance → Export Active Scene**.
 
 ---
 
@@ -10,14 +10,14 @@
 
 | Property | Type | Description |
 |----------|------|-------------|
-| `static_scene_asset` | ResonanceGeometryAsset | The exported merged static mesh. Assigned automatically by Export Meshes to Steam Audio. |
+| `static_scene_asset` | ResonanceGeometryAsset | The exported merged static mesh. Assigned automatically by Export Active Scene. |
 | `scene_name_when_exported` | String | Scene name at export time (for reference). |
 
 ---
 
-## Export Static Scene
+## Export Active Scene
 
-Use **Tools → Nexus Resonance → Export Static Scene** to:
+Use **Project → Tools → Nexus Resonance → Export Active Scene** to:
 
 1. Collect all ResonanceStaticGeometry in the scene.
 2. Merge them into a single static mesh.
@@ -37,6 +37,6 @@ Use **Tools → Nexus Resonance → Export Static Scene** to:
 ## Usage Tips
 
 - Place one ResonanceStaticScene per scene (typically at root or as child of main level node).
-- Run **Export Static Scene** before baking probes; the bake uses the exported asset.
+- Run **Export Active Scene** before baking probes; the bake uses the exported asset.
 - Ensure ResonanceStaticScene is in the scene tree when the game runs (ResonanceRuntime collects it via ResonanceSceneUtils.collect_resonance_static_scenes).
 - **Sub-scenes**: When using room/sub-scenes with ResonanceStaticScene, export from the **main scene** where the room is instantiated. That way geometry uses world coordinates. If you export from the sub-scene file, the asset has local coordinates; at runtime the global transform of ResonanceStaticScene is applied automatically when loading.

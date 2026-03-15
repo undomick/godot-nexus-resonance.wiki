@@ -35,13 +35,13 @@ Both inherit from **ResonanceGeometry**, which exposes mesh triangles to Steam A
 
 Static acoustic geometry for walls, floors, and other non-moving objects.
 
-- Included in the baked static scene export (**Tools → Nexus Resonance → Export Static Scene**).
+- Included in the baked static scene export (**Project → Tools → Nexus Resonance → Export Active Scene**).
 - At runtime, the static scene is loaded from ResonanceStaticScene; individual static geometry nodes do not add themselves when a valid asset is present.
 - Use for walls, floors, ceilings, and other objects that never move.
 
 ### Export Behavior
 
-- Static geometry is collected when using **Export Static Scene**.
+- Static geometry is collected when using **Export Active Scene**.
 - The merged static mesh is stored in ResonanceStaticScene.static_scene_asset.
 - All ResonanceStaticGeometry in the scene is used when baking probes.
 
@@ -54,7 +54,7 @@ Static acoustic geometry for walls, floors, and other non-moving objects.
 Dynamic acoustic geometry for doors, moving platforms, and other animated objects.
 
 - Excluded from the baked static scene export.
-- The mesh is exported separately via **Tools → Nexus Resonance → Export Dynamic Meshes** or via the inspector "Export Mesh" button when a ResonanceDynamicGeometry is selected.
+- The mesh is exported separately via **Project → Tools → Nexus Resonance → Export Dynamic Objects In Active Scene** or via the inspector "Export Mesh" button when a ResonanceDynamicGeometry is selected.
 - Assign a ResonanceGeometryAsset to `mesh_asset` when using export (auto-assigned by Export Dynamic Mesh).
 - Enable `path_validation_enabled` in ResonancePlayerConfig when using dynamic geometry that can block baked paths.
 
