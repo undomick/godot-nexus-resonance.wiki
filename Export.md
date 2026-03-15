@@ -14,11 +14,7 @@ This page explains how to export Godot projects that use Nexus Resonance without
 
 **Without these DLLs**, the game will crash on startup with:
 
-```
-ERROR: Can't open dynamic library: addons/nexus_resonance/bin/nexus_resonance.dll.
-Missing dependencies: phonon.dll. Error: Error 126: Das angegebene Modul wurde nicht gefunden.
-```
-*(Error 126: "The specified module was not found.")*
+Since v0.9.0 this step is automated.
 
 ---
 
