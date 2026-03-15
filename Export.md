@@ -179,7 +179,7 @@ On Linux and macOS, Steam Audio may be linked into the GDExtension or loaded fro
 - On Linux, you may need to set `LD_LIBRARY_PATH` to include the export directory.
 - On macOS, ensure the libraries are signed if required by the OS.
 
-*Linux and macOS export paths are less frequently tested than Windows. See [Known Issues](Known-Issues.md) for platform-specific notes.*
+*Linux and macOS export paths are less frequently tested than Windows. See [Known Issues](Known-Issues) for platform-specific notes.*
 
 ---
 
@@ -202,5 +202,5 @@ Android uses separate `.so` libraries per ABI in `addons/nexus_resonance/bin/and
 
 ## Related
 
-- [Installation](Installation.md) – Plugin setup and troubleshooting
-- [Known Issues](Known-Issues.md) – Other tracked issues and workarounds
+- [Installation](Installation) – Plugin setup and troubleshooting
+- [Known Issues](Known-Issues) – Other tracked issues and workarounds

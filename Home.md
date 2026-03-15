@@ -30,12 +30,12 @@ Nexus Resonance uses **Steam Audio** (Phonon) by Valve. The GDExtension bundles 
 
 ## Documentation
 
-- [Getting Started](Getting-Started.md) - Minimal scene setup with occlusion, reverb, and spatial audio
-- [Installation](Installation.md) - How to install and activate the plugin
-- [Bake Workflow](Bake-Workflow.md) - Bake order (Reflections → Pathing → Static Source/Listener)
-- [Editor Tools](Editor-Tools.md) - Project → Tools → Nexus Resonance menu and inspector controls
-- [Probe Volume & BakeConfig](ResonanceProbeVolume-and-BakeConfig.md) - Probe placement and bake parameters
-- [Steam Audio Mapping](Steam-Audio-Mapping.md) - Glossary mapping Steam Audio concepts to Nexus Resonance
+- [Getting Started](Getting-Started) - Minimal scene setup with occlusion, reverb, and spatial audio
+- [Installation](Installation) - How to install and activate the plugin
+- [Bake Workflow](Bake-Workflow) - Bake order (Reflections → Pathing → Static Source/Listener)
+- [Editor Tools](Editor-Tools) - Project → Tools → Nexus Resonance menu and inspector controls
+- [Probe Volume & BakeConfig](ResonanceProbeVolume-and-BakeConfig) - Probe placement and bake parameters
+- [Steam Audio Mapping](Steam-Audio-Mapping) - Glossary mapping Steam Audio concepts to Nexus Resonance
 
 ---
 

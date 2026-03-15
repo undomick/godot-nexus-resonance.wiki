@@ -31,4 +31,4 @@ If pathing is enabled at runtime but probes have no pathing data, you will see:
 
 ## See Also
 
-- [Bake-Workflow](Bake-Workflow.md)
+- [Bake-Workflow](Bake-Workflow)

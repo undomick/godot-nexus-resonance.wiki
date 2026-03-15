@@ -29,4 +29,4 @@ No manual configuration is typically needed; default remains "ResonanceReverb" a
 
 ## See Also
 
-- [Audio-Buffer-and-Latency](Audio-Buffer-and-Latency.md)
+- [Audio-Buffer-and-Latency](Audio-Buffer-and-Latency)

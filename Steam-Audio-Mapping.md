@@ -25,12 +25,12 @@ Steam Audio bakes in a fixed order. Nexus Resonance follows this:
 2. **Pathing** - Optional. Multi-path sound propagation. Run after reflections.
 3. **Static Source / Static Listener** - Optional. For fixed sources or listener positions.
 
-See [Bake-Workflow](Bake-Workflow.md) for details.
+See [Bake-Workflow](Bake-Workflow) for details.
 
 ---
 
 ## See Also
 
-- [Bake-Workflow](Bake-Workflow.md)
-- [ResonanceProbeVolume-and-BakeConfig](ResonanceProbeVolume-and-BakeConfig.md)
-- [ResonanceStaticGeometry-and-ResonanceDynamicGeometry](ResonanceStaticGeometry-and-ResonanceDynamicGeometry.md)
+- [Bake-Workflow](Bake-Workflow)
+- [ResonanceProbeVolume-and-BakeConfig](ResonanceProbeVolume-and-BakeConfig)
+- [ResonanceStaticGeometry-and-ResonanceDynamicGeometry](ResonanceStaticGeometry-and-ResonanceDynamicGeometry)

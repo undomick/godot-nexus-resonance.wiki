@@ -38,4 +38,4 @@ Imported files are saved as `.tres` (ResonanceSOFAAsset). The importer also save
 
 ## See Also
 
-- [ResonanceRuntime-and-RuntimeConfig](ResonanceRuntime-and-RuntimeConfig.md) - `hrtf_sofa_asset` in ResonanceRuntimeConfig
+- [ResonanceRuntime-and-RuntimeConfig](ResonanceRuntime-and-RuntimeConfig) - `hrtf_sofa_asset` in ResonanceRuntimeConfig

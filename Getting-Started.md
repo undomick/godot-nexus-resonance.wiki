@@ -35,7 +35,7 @@ Follow these steps in order:
 | **ResonanceRuntime** | Handles listener updates and initialization. Assign a **ResonanceRuntimeConfig** resource for quality settings. |
 | **ResonanceStaticScene** | Holds the exported static geometry. Required for bake and runtime. |
 | **ResonanceProbeVolume** | Defines where reverb is sampled. Place it where reverb should be heard (e.g. room center). |
-| **ResonanceStaticGeometry** | Attach as child of each **MeshInstance3D** that should affect audio (walls, floor, ceiling). Use **ResonanceDynamicGeometry** for doors, moving platforms, or other animated objects. See [ResonanceStaticGeometry-and-ResonanceDynamicGeometry](ResonanceStaticGeometry-and-ResonanceDynamicGeometry.md). |
+| **ResonanceStaticGeometry** | Attach as child of each **MeshInstance3D** that should affect audio (walls, floor, ceiling). Use **ResonanceDynamicGeometry** for doors, moving platforms, or other animated objects. See [ResonanceStaticGeometry-and-ResonanceDynamicGeometry](ResonanceStaticGeometry-and-ResonanceDynamicGeometry). |
 | **ResonancePlayer** | Replaces **AudioStreamPlayer3D** for sources that need occlusion and reverb. |
 
 ---
@@ -97,6 +97,6 @@ Add **ResonanceListener** as a child of your Camera3D for more precise listener 
 
 ## Next Steps
 
-- **Bake Pathing** - For multi-path sound around obstacles, enable pathing in bake_config and run Bake Probes (see [Bake Workflow](Bake-Workflow.md)).
+- **Bake Pathing** - For multi-path sound around obstacles, enable pathing in bake_config and run Bake Probes (see [Bake Workflow](Bake-Workflow)).
 - **Quality settings** - Tune **ResonanceRuntimeConfig** for occlusion quality, reflection type, and pathing.
 - **Debug** - Enable debug overlays and ray visualization to verify occlusion and reflections.

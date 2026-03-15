@@ -35,22 +35,22 @@ The **DebugVisualizer** node uses Godot Physics raycasts (not Steam Audio geomet
 
 Access via autoload or `Engine.get_singleton("ResonanceLogger")`. Categories: reflections, realtime_rays, source_volume, pathing, occlusion, init, bake, validation.
 
-See [Project-Settings](Project-Settings.md) for logger configuration.
+See [Project-Settings](Project-Settings) for logger configuration.
 
 ## Troubleshooting Quick Reference
 
 | Issue | Solution |
 |-------|----------|
-| **No reverb at runtime** | Run **Project → Tools → Nexus Resonance → Export Active Scene** before baking. Check probe-runtime compatibility (see [Probe-Runtime-Compatibility](Probe-Runtime-Compatibility.md)). Ensure probe_data is saved after bake. |
+| **No reverb at runtime** | Run **Project → Tools → Nexus Resonance → Export Active Scene** before baking. Check probe-runtime compatibility (see [Probe-Runtime-Compatibility](Probe-Runtime-Compatibility)). Ensure probe_data is saved after bake. |
 | **No occlusion** | Add **ResonanceStaticGeometry** (or ResonanceDynamicGeometry for moving objects) to each MeshInstance3D that should affect audio. Assign a **ResonanceMaterial**. Export static scene before baking. |
 | **Pathing errors** (e.g. "Pathing enabled but no pathing data") | Enable `pathing_enabled` in the volume's **ResonanceBakeConfig**, then run **Bake Probes** (pathing is baked when enabled). Or disable pathing in ResonanceRuntimeConfig if you don't need it. |
 | **Debug Reflection Rays** | Enable Realtime Rays (64+) in ResonanceRuntimeConfig and debug_sources on ResonanceRuntime. Add ResonanceListener. |
 | **Probes not visible** | Select ResonanceProbeVolume and enable the "Viz" toggle in the toolbar. Ensure GDExtension is loaded. |
-| **Probe batch rejected / no reverb** | Baked reflection type must match runtime (see [Probe-Runtime-Compatibility](Probe-Runtime-Compatibility.md)). Or pathing enabled but no pathing baked; disable pathing or re-bake with Pathing enabled. |
+| **Probe batch rejected / no reverb** | Baked reflection type must match runtime (see [Probe-Runtime-Compatibility](Probe-Runtime-Compatibility)). Or pathing enabled but no pathing baked; disable pathing or re-bake with Pathing enabled. |
 
 ## See Also
 
-- [Debugging](Debugging.md) - Complete guide to debugging (Steam Audio validation, logging, export)
-- [Project-Settings](Project-Settings.md) - Logger settings
-- [Probe-Runtime-Compatibility](Probe-Runtime-Compatibility.md) - Reflection type matching
-- [Audio-Buffer-and-Latency](Audio-Buffer-and-Latency.md) - Dropout debugging
+- [Debugging](Debugging) - Complete guide to debugging (Steam Audio validation, logging, export)
+- [Project-Settings](Project-Settings) - Logger settings
+- [Probe-Runtime-Compatibility](Probe-Runtime-Compatibility) - Reflection type matching
+- [Audio-Buffer-and-Latency](Audio-Buffer-and-Latency) - Dropout debugging

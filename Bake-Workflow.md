@@ -57,5 +57,5 @@ Configure in **ResonanceBakeConfig** (per-volume or Project Settings â†’ Audio â
 
 ## See Also
 
-- [Probe-Runtime-Compatibility](Probe-Runtime-Compatibility.md)
-- [Editor-Tools](Editor-Tools.md)
+- [Probe-Runtime-Compatibility](Probe-Runtime-Compatibility)
+- [Editor-Tools](Editor-Tools)

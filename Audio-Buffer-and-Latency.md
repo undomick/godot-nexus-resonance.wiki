@@ -30,4 +30,4 @@ For low-latency scenarios (e.g. VR, music production):
 ## See Also
 
 - [ResonanceRuntimeConfig](../audio_resonance_tool/addons/nexus_resonance/scripts/resonance_runtime_config.gd) – `audio_frame_size`
-- [Debug-and-Visualization](Debug-and-Visualization.md) - Audio instrumentation for dropout debug
+- [Debug-and-Visualization](Debug-and-Visualization) - Audio instrumentation for dropout debug

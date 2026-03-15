@@ -41,4 +41,4 @@ var entries = ResonanceLogger.get_recent_entries(32)
 
 ## See Also
 
-- [Debug-and-Visualization](Debug-and-Visualization.md) – Debug overlay uses ResonanceLogger
+- [Debug-and-Visualization](Debug-and-Visualization) – Debug overlay uses ResonanceLogger

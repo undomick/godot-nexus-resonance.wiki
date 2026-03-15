@@ -26,4 +26,4 @@ When `rotation_enabled` is true, the listener's orientation is applied so the so
 
 ## See Also
 
-- [Audio-Buffer-and-Latency](Audio-Buffer-and-Latency.md) – `ambisonic_order` in ResonanceRuntimeConfig affects reverb encoding
+- [Audio-Buffer-and-Latency](Audio-Buffer-and-Latency) – `ambisonic_order` in ResonanceRuntimeConfig affects reverb encoding

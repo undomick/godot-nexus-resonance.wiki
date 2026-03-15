@@ -60,4 +60,4 @@ The **ResonanceProbeVolume** has a 3D gizmo:
 
 ## See Also
 
-- [Bake-Workflow](Bake-Workflow.md)
+- [Bake-Workflow](Bake-Workflow)
