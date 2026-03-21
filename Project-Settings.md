@@ -1,14 +1,15 @@
 # Project Settings
 
-Nexus Resonance registers project settings under **audio/nexus_resonance/logger/** for the ResonanceLogger autoload.
+Nexus Resonance registers project settings under **Nexus → Resonance** (`nexus/resonance/…`) so they sit alongside other Nexus-family addons. Legacy paths **`audio/nexus_resonance/*`** are migrated automatically when the editor loads the Resonance plugin.
 
 ## Logger Settings
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
-| `audio/nexus_resonance/logger/categories_enabled` | Dictionary | `{}` | Per-category enable/disable. Keys: category names, values: bool. |
-| `audio/nexus_resonance/logger/output_to_file` | bool | false | Write log entries to a file. |
-| `audio/nexus_resonance/logger/file_path` | String | `"user://nexus_resonance_log.ndjson"` | Path for file output (NDJSON format). |
+| `nexus/resonance/logger/categories_enabled` | Dictionary | `{}` | Per-category enable/disable. Keys: category names, values: bool. |
+| `nexus/resonance/logger/output_to_file` | bool | false | Write log entries to a file. |
+| `nexus/resonance/logger/file_path` | String | `"user://nexus_resonance_log.ndjson"` | Path for file output (NDJSON format). |
+| `nexus/resonance/logger/steam_audio_verbose` | bool | false | Forward Steam Audio INFO/DEBUG logs to Godot output. |
 
 ## ResonanceLogger Autoload
 

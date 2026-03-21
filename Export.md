@@ -14,7 +14,11 @@ This page explains how to export Godot projects that use Nexus Resonance without
 
 **Without these DLLs**, the game will crash on startup with:
 
-Since v0.9.0 this step is automated.
+```
+ERROR: Can't open dynamic library: addons/nexus_resonance/bin/nexus_resonance.dll.
+Missing dependencies: phonon.dll. Error: Error 126: Das angegebene Modul wurde nicht gefunden.
+```
+*(Error 126: "The specified module was not found.")*
 
 ---
 
@@ -192,11 +196,38 @@ After export:
 
 ## Android
 
-Android uses separate `.so` libraries per ABI in `addons/nexus_resonance/bin/android/`. Steam Audio dependencies for Android may need to be bundled differently. If you export for Android and encounter load errors, check the Godot Android export documentation for native library inclusion.
+### Native libraries
+
+Android uses separate `.so` libraries per ABI under `addons/nexus_resonance/bin/android/`. Godot’s Android export must include those shared libraries; if the game fails to load the GDExtension, follow the [Godot Android export documentation](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_android.html) for native library packaging.
+
+### Realtime reflections / reverb (checklist)
+
+Behavior matches Steam Audio Unity: **Real Time Rays** work on Android using the **Default** built-in ray tracer. **Embree** and **Radeon Rays** are not available on Android; if you leave `scene_type` on **Embree**, init fails and Nexus Resonance falls back to Default (you will see a warning once).
+
+1. **ResonanceRuntimeConfig** (`runtime` on **ResonanceRuntime**):
+   - Set **`realtime_rays`** to a non-zero preset (e.g. 64–512 on phone-class hardware; avoid desktop values like 1024+ unless you profile).
+   - Set **`scene_type`** to **Default (0)** on mobile to skip a pointless Embree init attempt (recommended).
+   - Set **`default_reflections_mode`** to **Realtime** if sources use “Use Global”, or set each **ResonancePlayer** reflections mode to **Realtime** where needed.
+   - Do **not** rely on **TrueAudio Next** (`reflection_type` = TAN) on Android.
+2. **Performance tuning** (same resource):
+   - Lower **`simulation_cpu_cores_percent`** if the device thermals or audio glitches.
+   - Increase **`simulation_tick_throttle`** (e.g. 2–4) or **`simulation_update_interval`** (e.g. 0.1–0.2 s) to spread simulation cost.
+   - Increase **`geometry_update_throttle`** if you use **ResonanceDynamicGeometry** (doors, props).
+   - Prefer **Parametric** or lower **`ambisonic_order`** for reflection rendering if CPU-bound.
+3. **Baking alternative:** For heavy scenes, use **`realtime_rays` = Baked Only (0)** and bake probes (see [Bake Workflow](Bake-Workflow)); this avoids realtime ray cost entirely on device.
+
+### How to verify on device
+
+- Logcat / Godot output: expect **`Nexus Resonance: Using built-in ray tracer (Default).`** when Default is active; or **`Embree unavailable, using built-in ray tracer (Default).`** if Embree was selected.
+- After **`Nexus Resonance: Engine Started`**, confirm the logged ray count matches your **`realtime_rays`** setting (not forced to 0 on Android).
+- Enable **ResonanceRuntime** `debug_overlay_visible` and/or **ResonanceLogger** category **`realtime_rays`** (see [Debugging](Debugging)) for extra signal while testing.
+
+Full parameter reference and platform matrix: [ResonanceRuntime and ResonanceRuntimeConfig](ResonanceRuntime-and-RuntimeConfig) (section **Platforms and ray tracer (Steam Audio / Unity)**).
 
 ---
 
 ## Related
 
 - [Installation](Installation) – Plugin setup and troubleshooting
+- [ResonanceRuntime and ResonanceRuntimeConfig](ResonanceRuntime-and-RuntimeConfig) – `realtime_rays`, `scene_type`, mobile vs desktop
 - [Known Issues](Known-Issues) – Other tracked issues and workarounds

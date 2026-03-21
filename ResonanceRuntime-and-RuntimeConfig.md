@@ -65,10 +65,11 @@ Create or link in ResonanceRuntime node. Structure aligned with Steam Audio Sett
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `audio_frame_size` | int | 512 | Steam Audio processing block size. 256 = lower latency, more CPU. 512 = typical Godot mix. 1024 = higher latency, less CPU. |
+| `audio_frame_size` | int | 0 (Auto) | Steam Audio block size. **Auto** = from Project Settings `audio/driver/output_latency`. Manual: 256 / 512 / 1024 / 2048. |
 | `ambisonic_order` | int | 1 | Ambisonic order for reverb encoding. 1st/2nd/3rd Order. Higher = more spatial detail, more CPU. |
 | `simulation_cpu_cores_percent` | float | 0.05 | Fraction of CPU cores for realtime raytracing (0–1). 0.05 = 5%. |
 | `max_reverb_duration` | float | 2.0 | Max reverb tail duration in seconds. Longer tails need more memory and CPU. |
+| `scene_type` | int | 1 | **Default (0)** = Steam Audio built-in ray tracer; runs on all supported platforms (including Android). **Embree (1)** = faster CPU tracer on Windows, Linux, macOS; on Android/iOS Embree is unavailable and the engine falls back to Default (see startup log). **Radeon Rays (2)** = OpenCL GPU/CPU path; intended for Windows 64-bit. See [Platforms and ray tracer](#platforms-and-ray-tracer-steam-audio--unity). |
 
 ### Occlusion Settings
 
@@ -78,16 +79,17 @@ Create or link in ResonanceRuntime node. Structure aligned with Steam Audio Sett
 
 ### Real-time Reflections Settings
 
+Inspector groups **Reflections** and **Advanced** (for `scene_type`, OpenCL, and several realtime tuning fields).
+
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `realtime_rays` | int | 0 | Realtime raytracing rays. 0 = baked only. 64–8192 = realtime. Requires Embree on host; Android = 0. |
+| `realtime_rays` | int | 0 | **0** = no realtime ray simulation (baked reverb/reflections only). **64–8192** = realtime rays (Steam Audio Unity: **Real Time Rays**). Uses the active `scene_type`; on mobile, Embree/Radeon Rays are unavailable and the native layer uses the **Default** built-in tracer. |
 | `realtime_bounces` | int | 4 | Realtime reflection bounces per ray (1–64). |
 | `realtime_simulation_duration` | float | 2.0 | Reverb tail length (seconds) for realtime simulation. |
-| `use_radeon_rays` | bool | false | Use Radeon Rays (GPU) instead of Embree for realtime raytracing. |
-| `opencl_device_type` | int | 0 | OpenCL device type when use_radeon_rays: GPU (0), CPU (1), Any (2). |
-| `opencl_device_index` | int | 0 | OpenCL device index (0=first matching device). Use when multiple GPUs present. |
+| `opencl_device_type` | int | 0 | OpenCL device when `scene_type` is **Radeon Rays** or when `reflection_type` is **TrueAudio Next**: GPU (0), CPU (1), Any (2). |
+| `opencl_device_index` | int | 0 | OpenCL device index (0 = first matching device). |
 | `realtime_irradiance_min_distance` | float | 0.1 | Min distance for irradiance sampling. Lower = finer detail at close range. Only when Realtime Rays > 0. |
-| `realtime_num_diffuse_samples` | int | 32 | Diffuse samples per reflection point (8–64). |
+| `realtime_num_diffuse_samples` | int | 32 | Diffuse samples per reflection point (8–64). Higher = smoother reverb, more CPU. |
 
 ### Baked Reverb Settings
 
@@ -149,7 +151,7 @@ Create or link in ResonanceRuntime node. Structure aligned with Steam Audio Sett
 
 | Method | Description |
 |--------|-------------|
-| `get_effective_realtime_rays(realtime_rays: int, os_name: String)` | Returns effective realtime_rays for the given OS. Android has no Embree, so always 0. |
+| `get_effective_realtime_rays(realtime_rays: int, os_name: String)` | Returns `realtime_rays` unchanged on all platforms. `os_name` is reserved for future per-OS caps; call with `OS.get_name()` when used. |
 | `get_config()` | Returns config dictionary for init_audio_engine. Includes sample_rate from AudioServer. |
 | `create_default()` | Creates a default runtime config for editor/fallback when no ResonanceRuntime in scene. |
 
@@ -157,8 +159,26 @@ Create or link in ResonanceRuntime node. Structure aligned with Steam Audio Sett
 
 ## Baked vs Realtime Reflections
 
-- **Baked**: Probes are baked in the editor; reverb is sampled at runtime. Requires ResonanceProbeVolume. No CPU cost for raytracing.
-- **Realtime**: `realtime_rays` > 0. Requires Embree on host. Android has no Embree → always 0.
+- **Baked**: Probes are baked in the editor; reverb is sampled at runtime. Requires ResonanceProbeVolume. No ongoing realtime raytracing cost.
+- **Realtime**: Set `realtime_rays` to a non-zero preset (64–8192). Reflections/reverb simulation then traces rays each update according to `simulation_update_interval` and related throttles. The **ray tracing backend** is `scene_type`: **Default** works everywhere; **Embree** and **Radeon Rays** are desktop-oriented (see matrix below). If Embree or OpenCL init fails, Nexus Resonance falls back to the built-in Default tracer (warning in output).
+
+**Breaking note (behavior vs older releases):** On Android, `realtime_rays` > 0 is no longer forced to 0 in GDScript. Projects that relied on that implicit clamp will now run realtime simulation on device unless you set `realtime_rays` to **Baked Only (0)** or use baked probes. For mobile, prefer lower ray counts, throttles, or baking—see [Export](Export#android).
+
+---
+
+## Platforms and ray tracer (Steam Audio / Unity)
+
+Aligned with Steam Audio / Unity **Scene Type** documentation: **Default** runs on all platforms that Steam Audio supports; **Embree** only on Windows, Linux, macOS (x86); **Radeon Rays** only on Windows 64-bit in practice.
+
+| Platform | Default (built-in Phonon) | Embree | Radeon Rays | Config `realtime_rays` |
+|----------|---------------------------|--------|-------------|-------------------------|
+| Windows / Linux / macOS | Yes | Yes (if selected and available) | Yes on Win64 (if selected and OpenCL works) | As set in ResonanceRuntimeConfig |
+| Android | Yes (typical path for realtime rays) | No (init fails → fallback to Default) | No | As set (no GDScript clamp) |
+| iOS | Yes | No (same Embree limitation as Steam Audio) | No | As set |
+
+On Android/iOS, setting `scene_type` to **Embree** still attempts init; when it fails, you get a warning and **Default** is used—setting **Default (0)** explicitly avoids the failed init attempt.
+
+**TrueAudio Next** (`reflection_type` = TAN) requires AMD GPU + OpenCL and is not a mobile target.
 
 ---
 

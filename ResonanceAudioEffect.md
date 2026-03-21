@@ -11,7 +11,7 @@ The plugin and ResonanceRuntime set up the bus and effect:
 - Sends reverb output to `bus` (same as Direct+Pathing).
 
 **Configurable via**:
-- **Project Settings**: `audio/nexus_resonance/reverb_bus_name` (editor default).
+- **Project Settings**: `nexus/resonance/reverb_bus_name` (editor default).
 - **ResonanceRuntimeConfig**: `reverb_bus_name` (per-scene override; empty = use Project Settings default).
 
 No manual configuration is typically needed; default remains "ResonanceReverb" and sends to `bus` (default Master).
