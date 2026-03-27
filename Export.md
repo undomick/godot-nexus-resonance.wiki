@@ -220,7 +220,7 @@ Behavior matches Steam Audio Unity: **Real Time Rays** work on Android using the
 
 - Logcat / Godot output: expect **`Nexus Resonance: Using built-in ray tracer (Default).`** when Default is active; or **`Embree unavailable, using built-in ray tracer (Default).`** if Embree was selected.
 - After **`Nexus Resonance: Engine Started`**, confirm the logged ray count matches your **`realtime_rays`** setting (not forced to 0 on Android).
-- Enable **ResonanceRuntime** `debug_overlay_visible` and/or **ResonanceLogger** category **`realtime_rays`** (see [Debugging](Debugging)) for extra signal while testing.
+- Enable **ResonanceRuntime** **Enable Debug**, toggle the debug overlay (default F1), and/or **ResonanceLogger** category **`realtime_rays`** (see [Debugging](Debugging)) for extra signal while testing.
 
 Full parameter reference and platform matrix: [ResonanceRuntime and ResonanceRuntimeConfig](ResonanceRuntime-and-RuntimeConfig) (section **Platforms and ray tracer (Steam Audio / Unity)**).
 

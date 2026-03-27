@@ -11,8 +11,8 @@ Nexus Resonance adds editor tools under **Project → Tools → Nexus Resonance*
 | **Export Active Scene** | Ctrl+Shift+E | Export static ResonanceGeometry (dynamic=false) from active scene to merged asset. Creates/updates ResonanceStaticScene. |
 | **Export All Open Scenes** | - | Export static geometry from all currently open scene tabs. |
 | **Export All Scenes In Build** | - | Export static geometry from all scenes included in the export build. |
-| **Export Active Scene To OBJ (Debug)** | - | Export active scene to OBJ+MTL for debug or Collada workflow. |
-| **Export All Scenes To OBJ (Debug)** | - | Export all scenes in build to OBJ format. |
+| **Export Active Scene To OBJ (Debug)** | - | Export active scene to OBJ+MTL for debug or Collada workflow. Writes via a short-lived `_nexus_obj_staging/` folder next to the output, then reimports only the `.obj` (no full scan) to avoid editor reimport conflicts. |
+| **Export All Scenes To OBJ (Debug)** | - | Export all scenes in build to OBJ format (same staging + reimport behavior as active-scene OBJ export). |
 | **Export Dynamic Objects In Active Scene** | Ctrl+Shift+D | Export all ResonanceDynamicGeometry nodes in the active scene to mesh assets. |
 | **Export Dynamic Objects In All Scenes In Build** | - | Export dynamic meshes from all scenes in the export build. |
 | **Export All Dynamic Objects In Project** | - | Export dynamic meshes from every scene in the project. |

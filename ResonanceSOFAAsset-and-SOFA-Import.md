@@ -4,7 +4,7 @@ Nexus Resonance supports custom HRTFs from [SOFA](https://www.sofaconventions.or
 
 ## ResonanceSOFAAsset
 
-ResonanceSOFAAsset is a Resource that holds SOFA HRTF data with volume and normalization options. Assign it to **ResonanceRuntimeConfig** -> `hrtf_sofa_asset` to use a custom HRTF instead of the default embedded one.
+ResonanceSOFAAsset is a Resource that holds SOFA HRTF data with volume and normalization options. Add it to **ResonanceRuntimeConfig** -> `hrtf_sofa_assets` (and set `hrtf_sofa_selected_index`) to use a custom HRTF instead of the default embedded one.
 
 ### Properties
 
@@ -33,9 +33,9 @@ Imported files are saved as `.tres` (ResonanceSOFAAsset). The importer also save
 
 1. Place a `.sofa` HRTF file in your project (e.g. `res://addons/nexus_resonance/sofa/`).
 2. Godot will import it as a ResonanceSOFAAsset (.tres).
-3. Assign the imported resource to **ResonanceRuntimeConfig** -> `hrtf_sofa_asset`.
-4. Null = use the default embedded HRTF.
+3. Add the imported resource to **ResonanceRuntimeConfig** -> `hrtf_sofa_assets` (e.g. as the first element) and set `hrtf_sofa_selected_index` if needed.
+4. Leave `hrtf_sofa_assets` empty to use the default embedded HRTF.
 
 ## See Also
 
-- [ResonanceRuntime-and-RuntimeConfig](ResonanceRuntime-and-RuntimeConfig) - `hrtf_sofa_asset` in ResonanceRuntimeConfig
+- [ResonanceRuntime-and-RuntimeConfig](ResonanceRuntime-and-RuntimeConfig) - `hrtf_sofa_assets` in ResonanceRuntimeConfig

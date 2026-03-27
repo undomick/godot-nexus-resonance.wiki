@@ -10,21 +10,25 @@
 
 ## ResonanceRuntime (Node)
 
-Add via **Add Child Node -> ResonanceRuntime**. Assign a ResonanceRuntimeConfig resource (create new or link existing) for runtime settings.
+Add via **Add Child Node**, then search **ResonanceRuntime** (global script class with icon). Assign a ResonanceRuntimeConfig resource (create new or link existing) for runtime settings.
+
+**Inspector documentation button shows Node?** The scene node’s **type** must be **ResonanceRuntime**, not **Node** with only the script attached. Older scenes or `add_custom_type` nodes often saved as `Node`. Fix: select the node → **right‑click** → **Change Type…** → **ResonanceRuntime** (or recreate the node). Until then, `get_class()` stays `Node` and the editor opens **Node** help.
 
 ### Properties
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
 | `runtime` | ResonanceRuntimeConfig | auto-created | Runtime configuration resource. Create or link .tres. Auto-created default if empty. |
-| `debug_overlay_visible` | bool | false | Show debug overlay (audio frame size, etc.) in game. |
-| `debug_sources` | bool | false | Draw source rays for debugging. Requires ResonanceServer debug support. |
+| `enable_debug` | bool | false | When off, debug/performance/player overlay keys do nothing (release builds). |
+| `debug_overlay_toggle_key` | Key | F1 | Toggle debug overlay (server status, log, etc.). |
+| `performance_overlay_toggle_key` | Key | F2 | Toggle performance overlay (FPS, frame time). |
+| `player_overlay_toggle_key` | Key | F3 | Toggle source/occlusion + reflection ray visualization. |
 
 ### Methods
 
 | Method | Description |
 |--------|-------------|
-| `get_config_dict()` | Returns config dict for init_audio_engine. Merges runtime config with node's debug flags (debug_occlusion, debug_reflections, debug_pathing). |
+| `get_config_dict()` | Returns config dict for init_audio_engine. Merges runtime config with `debug_occlusion` (player ray overlay on/off). |
 
 ### Listener Updates
 
@@ -35,7 +39,7 @@ Add via **Add Child Node -> ResonanceRuntime**. Assign a ResonanceRuntimeConfig 
 
 - Place one ResonanceRuntime per scene (typically as child of root or main game node).
 - Changes to `runtime` at runtime may require a game restart to take effect.
-- Debug overlay shows audio frame size and activator instrumentation when `debug_overlay_visible` is true.
+- Debug overlay is toggled at runtime with **debug_overlay_toggle_key** when **enable_debug** is true.
 
 ---
 
@@ -58,7 +62,10 @@ Create or link in ResonanceRuntime node. Structure aligned with Steam Audio Sett
 | `perspective_correction_factor` | float | 1.0 | Perspective correction factor (0.5–2.0). 1.0 = calibrated for 30–32 inch desktop monitor. |
 | `reverb_binaural` | bool | true | Apply binaural rendering to reverb for headphone playback. |
 | `use_virtual_surround` | bool | false | Use virtual surround instead of HRTF. Simpler, less accurate. |
-| `hrtf_sofa_asset` | ResonanceSOFAAsset | null | Custom SOFA HRTF. Import .sofa or create ResonanceSOFAAsset + load_from_file(). Null = default embedded HRTF. |
+| `hrtf_volume_db` | float | 0.0 | HRTF gain (dB) for embedded default HRTF; with SOFA, added to each asset's `volume_db`. |
+| `hrtf_normalization_type` | int | 0 | None (0) or RMS (1) for embedded default HRTF only; SOFA entries use per-asset `norm_type`. |
+| `hrtf_sofa_assets` | Array[ResonanceSOFAAsset] | [] | SOFA library. Empty = default embedded HRTF. |
+| `hrtf_sofa_selected_index` | int | 0 | Active index in `hrtf_sofa_assets`. |
 | `hrtf_interpolation_bilinear` | bool | false | Bilinear HRTF interpolation. Smoother than nearest, slightly more CPU. |
 
 ### Ray Tracer Settings
@@ -67,7 +74,7 @@ Create or link in ResonanceRuntime node. Structure aligned with Steam Audio Sett
 |----------|------|---------|-------------|
 | `audio_frame_size` | int | 0 (Auto) | Steam Audio block size. **Auto** = from Project Settings `audio/driver/output_latency`. Manual: 256 / 512 / 1024 / 2048. |
 | `ambisonic_order` | int | 1 | Ambisonic order for reverb encoding. 1st/2nd/3rd Order. Higher = more spatial detail, more CPU. |
-| `simulation_cpu_cores_percent` | float | 0.05 | Fraction of CPU cores for realtime raytracing (0–1). 0.05 = 5%. |
+| `simulation_cpu_cores_percent` | float | 0.15 | Fraction of CPU cores for Steam Audio simulation threads (0–1). Higher = more parallelism for reflections/pathing, more CPU (Unity: CPU %). |
 | `max_reverb_duration` | float | 2.0 | Max reverb tail duration in seconds. Longer tails need more memory and CPU. |
 | `scene_type` | int | 1 | **Default (0)** = Steam Audio built-in ray tracer; runs on all supported platforms (including Android). **Embree (1)** = faster CPU tracer on Windows, Linux, macOS; on Android/iOS Embree is unavailable and the engine falls back to Default (see startup log). **Radeon Rays (2)** = OpenCL GPU/CPU path; intended for Windows 64-bit. See [Platforms and ray tracer](#platforms-and-ray-tracer-steam-audio--unity). |
 
@@ -75,7 +82,7 @@ Create or link in ResonanceRuntime node. Structure aligned with Steam Audio Sett
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `occlusion_type` | int | 1 | **Raycast (0)** = thin walls. **Volumetric (1)** = thick geometry. |
+| `occlusion_type` | int | 1 | **Raycast (0)** = binary hit test. **Volumetric (1)** = fractional occlusion from samples (`numOcclusionSamples` on each source). Affects occlusion only, not how transmission coefficients are split into frequency bands. |
 
 ### Real-time Reflections Settings
 
@@ -104,6 +111,9 @@ Inspector groups **Reflections** and **Advanced** (for `scene_type`, OpenCL, and
 |----------|------|---------|-------------|
 | `pathing_enabled` | bool | false | Enable pathing (multi-path sound propagation). Requires baked pathing in Probe Volumes. |
 | `pathing_normalize_eq` | bool | true | Normalize EQ on path effect output. Prevents pathing from sounding too bright. |
+| `pathing_num_vis_samples` | int | 4 | Runtime Steam Audio `numVisSamples` (1–16). Lower = less CPU; bake density is `bake_pathing_num_samples` on the bake config. |
+| `path_validation_enabled` | bool | true | Default path validation when a `ResonancePlayerConfig` uses **Use Global** for `path_validation_override`. |
+| `find_alternate_paths` | bool | false | Default find-alternate-paths when a player uses **Use Global** for `find_alternate_paths_override` (only if validation is on for that source). |
 
 ### Simulation Update Settings
 
@@ -134,7 +144,7 @@ Inspector groups **Reflections** and **Advanced** (for `scene_type`, OpenCL, and
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `transmission_type` | int | 1 | **FreqIndependent (0)** = faster. **FreqDependent (1)** = realistic through materials. |
+| `transmission_type` | int | 1 | **FreqIndependent (0)** / **FreqDependent (1)** = Steam Audio `IPLTransmissionType` on the **direct effect** (one blended transmission coefficient vs low/mid/high). Does not implement “softer” edges between materials or a volumetric transmission model. See [Transmission vs occlusion (Steam Audio)](#transmission-vs-occlusion-steam-audio). |
 | `geometry_update_throttle` | int | 4 | Throttle dynamic geometry transform updates (1–16). Reduces CPU with animated objects. |
 | `simulation_tick_throttle` | int | 1 | Throttle simulation tick: run audio simulation every Nth frame (1–8). |
 
@@ -154,6 +164,16 @@ Inspector groups **Reflections** and **Advanced** (for `scene_type`, OpenCL, and
 | `get_effective_realtime_rays(realtime_rays: int, os_name: String)` | Returns `realtime_rays` unchanged on all platforms. `os_name` is reserved for future per-OS caps; call with `OS.get_name()` when used. |
 | `get_config()` | Returns config dictionary for init_audio_engine. Includes sample_rate from AudioServer. |
 | `create_default()` | Creates a default runtime config for editor/fallback when no ResonanceRuntime in scene. |
+
+---
+
+## Transmission vs occlusion (Steam Audio)
+
+Occlusion in Steam Audio can be **Raycast** or **Volumetric** (`occlusionType`, `occlusionRadius`, `numOcclusionSamples` in simulation inputs). That is separate from transmission handling.
+
+For **transmission**, the public Phonon API exposes, in simulation, essentially **`numTransmissionRays`** (path depth / max surfaces along the path). There is **no** engine switch analogous to volumetric occlusion for “volumetric transmission.” Nexus Resonance maps **FreqIndependent / FreqDependent** to `IPLTransmissionType` on the **direct processor** only (how the three transmission coefficients are combined vs applied per band)—not to boundary smoothing or a second simulation mode.
+
+If a future Nexus setting were named **Raycast / Volumetric** for transmission, it would be a **Nexus-layer** concept: Steam Audio does not provide a matching `IPLSimulationInputs` flag today, so **Volumetric** would not mean “native Steam Audio volumetric transmission” until implemented (or documented) explicitly.
 
 ---
 
@@ -187,3 +207,4 @@ On Android/iOS, setting `scene_type` to **Embree** still attempts init; when it 
 - Requires `pathing_enabled` in ResonanceRuntimeConfig.
 - Requires baked pathing data in Probe Volumes (Bake Pathing in toolbar).
 - Pathing visibility params (bake_pathing_vis_range, bake_pathing_radius, bake_pathing_threshold) come from ResonanceBakeConfig on the first Probe Volume in the scene.
+- `pathing_num_vis_samples` controls runtime Steam Audio `numVisSamples` (1–16); it is independent of `bake_pathing_num_samples` used when baking probes.

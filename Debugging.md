@@ -68,7 +68,7 @@ server.set_debug_pathing(true)
 
 ### Ray Visualization
 
-With `debug_sources` enabled on ResonanceRuntime and `debug_reflections` + Realtime Rays (64+), use:
+With **Enable Debug** on ResonanceRuntime, the **player overlay** toggled on (`player_overlay_toggle_key`, default F3), and Realtime Rays (64+), use:
 
 ```gdscript
 var segments = server.get_ray_debug_segments()      # From listener
@@ -119,9 +119,9 @@ Or for exported games:
 ./nexus_resonance.console.exe --verbose
 ```
 
-### Debug Overlay (F3)
+### Debug overlay (default F1)
 
-Press **F3** in-game to toggle the Nexus Resonance debug overlay. Shows server status, audio instrumentation, reverb bus stats, and ResonanceLogger. See [Debug-and-Visualization](Debug-and-Visualization).
+Enable **Enable Debug** on ResonanceRuntime, then press **debug_overlay_toggle_key** (default **F1**) in-game to toggle the Nexus Resonance debug overlay. Shows server status, audio source **summary**, compact reverb stats + optional raw counters, and ResonanceLogger tail. With the overlay open, use **Alt** shortcuts (1–4, R, A, E, comma/period, T) as in [Debug-and-Visualization](Debug-and-Visualization); no mouse required.
 
 ---
 
@@ -153,7 +153,7 @@ Let the game run for 30–60 seconds to capture startup warnings (e.g. Steam Aud
 | Goal | Action |
 |------|--------|
 | **Steam Audio API warnings** | Set `context_validation: true` in config |
-| **Reflection ray viz** | `debug_reflections: true` + Realtime Rays 64+ + `debug_sources` on ResonanceRuntime |
+| **Reflection ray viz** | **Enable Debug** + toggle player overlay (F3) + Realtime Rays 64+ |
 | **Pathing viz** | `debug_pathing: true` + `pathing_enabled` |
 | **Log to file** | Project Settings → `nexus/resonance/logger/output_to_file` = true |
 | **Engine leaks at exit** | Run with `--verbose` |

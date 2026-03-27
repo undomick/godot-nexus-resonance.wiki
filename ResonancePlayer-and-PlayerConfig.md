@@ -24,8 +24,9 @@
 
 ### Occlusion
 
-- Occlusion is controlled per-source via `player_config.occlusion_samples` (1–64 rays) and `max_transmission_surfaces` (1–256).
-- Uses the occlusion type from ResonanceRuntimeConfig (Raycast vs Volumetric).
+- Volumetric occlusion uses `player_config.occlusion_samples` (1–64; only when runtime `occlusion_type` is Volumetric).
+- `max_transmission_surfaces` limits how many surfaces are considered **along the transmission path** (Steam Audio `numTransmissionRays`), not lateral blending at material edges. Frequency banding for transmission is set on the runtime config (`transmission_type` → direct-effect `IPLTransmissionType`); see [Transmission vs occlusion (Steam Audio)](ResonanceRuntime-and-RuntimeConfig.md#transmission-vs-occlusion-steam-audio).
+- Occlusion mode (Raycast vs Volumetric) comes from ResonanceRuntimeConfig.
 
 ### Directivity
 
@@ -89,19 +90,27 @@ Per-source configuration. Create or link in ResonancePlayer. Save as .tres for r
 | `spatial_blend` | float | 1.0 | Blend between unspatialized (0) and fully 3D spatialized (1). Diegetic vs. non-diegetic mix. |
 | `use_ambisonics_encode` | bool | false | Encode point source to Ambisonics before binaural. For Ambisonic mix scenarios. Usually leave disabled. |
 
+### Performance
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `playback_parameter_min_interval` | float | 0.0 | Minimum seconds between full playback-parameter updates (occlusion/transmission readback → internal playback). 0 = every frame unless other gating applies. |
+| `playback_parameter_min_move` | float | 0.0 | Minimum source movement (m) to force an update when used with `playback_parameter_min_interval`. |
+| `playback_coeff_smoothing_time` | float | 0.0 | Exponential smoothing (seconds) for **simulation-defined** occlusion and transmission. 0 = off. When &gt; 0, updates run **every frame** for that source while active (reduces harsh steps at boundaries; not a substitute for volumetric transmission). |
+
 ### Occlusion
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `occlusion_samples` | int | 64 | Number of rays per source for volumetric occlusion (1–64). Higher = smoother; lower = less CPU. |
-| `max_transmission_surfaces` | int | 32 | Max surfaces for sound transmission through walls (1–256). Higher = more accuracy; lower = less CPU. |
+| `occlusion_samples` | int | 64 | Rays per source for volumetric occlusion (1–64, `numOcclusionSamples`). Used when runtime `occlusion_type` is Volumetric. Higher = more stable occlusion fraction near boundaries; lower = less CPU. |
+| `max_transmission_surfaces` | int | 32 | Max surfaces along the transmission path from listener (1–256, `numTransmissionRays`). Deeper stacks of walls along one path need higher values; does not blend two materials at a lateral edge. |
 
 ### Pathing
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `path_validation_enabled` | bool | true | Validates baked pathing data each frame. Paths checked for occlusion by dynamic geometry. |
-| `find_alternate_paths` | bool | true | When a baked path is occluded, real-time path finding searches for alternate routes. |
+| `path_validation_override` | int | -1 | **Use Global (-1)** = `ResonanceRuntimeConfig.path_validation_enabled`. **Disabled (0)** / **Enabled (1)** = force off or on. Validates baked paths against dynamic geometry (higher CPU). |
+| `find_alternate_paths_override` | int | -1 | **Use Global (-1)** = `ResonanceRuntimeConfig.find_alternate_paths`. **Disabled (0)** / **Enabled (1)**. Alternate path search when occluded; only if validation is on for this source. Very CPU-heavy. |
 
 ### Mix Levels
 
@@ -110,6 +119,8 @@ Per-source configuration. Create or link in ResonancePlayer. Save as .tres for r
 | `direct_mix_level` | float | 1.0 | Volume of the direct (line-of-sight) sound path. Range 0–10. 1.0 = nominal. |
 | `reflections_mix_level` | float | 1.0 | Volume of reflections and reverb. Range 0–10. |
 | `pathing_mix_level` | float | 1.0 | Volume of pathing (multi-path propagation). Range 0–10. Requires baked pathing data. |
+
+Changes to `direct_mix_level`, `reflections_mix_level`, and `pathing_mix_level` are smoothed over each Steam-Audio-sized processing block (same idea as the official Steam Audio **Unity** spatializer’s `applyVolumeRamp` on mix levels), which reduces clicks when automating or toggling these values. Parametric/hybrid reflections encode `reflections_mix_level` in the ramped dry feed into the reflection effect; convolution still ramps the combined gain on the mixer feed.
 
 ### Hybrid Reverb
 
@@ -138,5 +149,5 @@ Per-source configuration. Create or link in ResonancePlayer. Save as .tres for r
 ## Usage Tips
 
 - Use `player_config` = null for simple 3D sources that don't need occlusion/reverb.
-- Enable `path_validation_enabled` when using dynamic geometry that can block baked paths.
+- Set runtime defaults on `ResonanceRuntimeConfig` and use **Use Global** on players when possible. Enable find-alternate-paths only when needed (heavy CPU).
 - Save ResonancePlayerConfig as .tres to reuse across multiple sources (e.g. "footsteps.tres", "gunfire.tres").

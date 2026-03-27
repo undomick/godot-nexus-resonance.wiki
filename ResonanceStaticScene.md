@@ -19,10 +19,20 @@
 
 Use **Project → Tools → Nexus Resonance → Export Active Scene** to:
 
-1. Collect all ResonanceStaticGeometry in the scene.
+1. Collect all ResonanceStaticGeometry in the scene (see **Nested boundaries** below).
 2. Merge them into a single static mesh.
 3. Export to a ResonanceGeometryAsset.
 4. Assign the asset to ResonanceStaticScene.static_scene_asset.
+
+### Nested boundaries (instanced houses / sub-scenes)
+
+When exporting from a **main** scene, any **child** node that is a **ResonanceStaticScene with a valid `static_scene_asset`** is treated as a **self-contained pack**: geometry under that subtree is **not** merged into the parent export. That avoids duplicating the same walls in both the house asset and the level-wide merge.
+
+- Export the **sub-scene** (e.g. house) first so its `ResonanceStaticScene` gets an asset, then export the **main** level (terrain, streets, etc.); instanced houses keep their own baked static mesh at runtime via `add_static_scene_from_asset` with world transform.
+- If a `ResonanceStaticScene` node exists **without** an asset but still has `ResonanceStaticGeometry` descendants, that geometry **is** still merged into the parent export until you export the sub-scene; the editor logs a **warning** in that case.
+- The **export root** (the scene you export from) is never pruned: a `ResonanceStaticScene` on the edited root still sees all children when collecting geometry.
+
+This is an explicit Nexus rule for prefab-style workflows. **Steam Audio Unity** splits static vs. dynamic mainly by **tagging** (Steam Audio Geometry) and **Dynamic Object** ancestors in the hierarchy; it does not document the same “Static Mesh component as subtree boundary” for merge export.
 
 ---
 
@@ -39,4 +49,5 @@ Use **Project → Tools → Nexus Resonance → Export Active Scene** to:
 - Place one ResonanceStaticScene per scene (typically at root or as child of main level node).
 - Run **Export Active Scene** before baking probes; the bake uses the exported asset.
 - Ensure ResonanceStaticScene is in the scene tree when the game runs (ResonanceRuntime collects it via ResonanceSceneUtils.collect_resonance_static_scenes).
-- **Sub-scenes**: When using room/sub-scenes with ResonanceStaticScene, export from the **main scene** where the room is instantiated. That way geometry uses world coordinates. If you export from the sub-scene file, the asset has local coordinates; at runtime the global transform of ResonanceStaticScene is applied automatically when loading.
+- **Sub-scenes**: Export **instanced** content from the **main** scene for world-space merges of level-only geometry; export each **sub-scene file** first to fill `static_scene_asset` on nested `ResonanceStaticScene` nodes so parent exports skip those subtrees. At runtime, `ResonanceStaticScene` global transform is applied when loading each asset.
+- **Probe volumes** in duplicated instances: baked probe `.tres` paths include the volume’s path from the edited scene root (not only the node name), so identically named volumes under different instances do not overwrite the same file.
