@@ -11,6 +11,8 @@ Nexus Resonance adds editor tools under **Project → Tools → Nexus Resonance*
 | **Export Active Scene** | Ctrl+Shift+E | Export static ResonanceGeometry (dynamic=false) from active scene to merged asset. Creates/updates ResonanceStaticScene. |
 | **Export All Open Scenes** | - | Export static geometry from all currently open scene tabs. |
 | **Export All Scenes In Build** | - | Export static geometry from all scenes included in the export build. |
+| **Static scene file format** | - | **Project Settings → Nexus → Resonance → Export → Static scene asset format** — merged static assets default to **`.tres`**; optional **`.res`** for smaller files (see [ResonanceStaticScene](ResonanceStaticScene.md)). |
+| **Probe data file format** | - | Same **Export** section: **Probe data format** — baked **ResonanceProbeData** as **`.tres`** (default) or **`.res`**. Output basename pattern **`<scene>_<node_path>_batch`** (legacy `*_baked_probes*` still supported for cleanup). |
 | **Export Active Scene To OBJ (Debug)** | - | Export active scene to OBJ+MTL for debug or Collada workflow. Writes via a short-lived `_nexus_obj_staging/` folder next to the output, then reimports only the `.obj` (no full scan) to avoid editor reimport conflicts. |
 | **Export All Scenes To OBJ (Debug)** | - | Export all scenes in build to OBJ format (same staging + reimport behavior as active-scene OBJ export). |
 | **Export Dynamic Objects In Active Scene** | Ctrl+Shift+D | Export all ResonanceDynamicGeometry nodes in the active scene to mesh assets. |
@@ -28,7 +30,7 @@ Nexus Resonance adds editor tools under **Project → Tools → Nexus Resonance*
 | Menu Item | Shortcut | Description |
 |-----------|----------|-------------|
 | **Clear Probe Batches** | - | Clear probe batches from ResonanceServer. Use when switching scenes or cleaning up. |
-| **Clear Unreferenced Probe Data** | - | Delete orphaned probe data (.tres) files that are no longer referenced by any scene. |
+| **Clear Unreferenced Probe Data** | - | Delete orphaned probe batch files (`*_batch.tres` / `.res`, and legacy `*_baked_probes*`) not referenced by any scene. |
 | **Unlink Probe Volume References** | - | Clear `pathing_probe_volume` refs from ResonancePlayer nodes. Run before deleting Probe Volumes to avoid engine errors. |
 
 ## Probe Volume Toolbar (when selected)
@@ -45,8 +47,6 @@ Bake progress appears in the toolbar.
 
 The inspector shows:
 
-- **Workflow Guide** - Step-by-step bake instructions.
-- **Prerequisites** - Validation checklist (GDExtension, static scene, geometry, ResonanceRuntime).
 - **Preview Bake Settings** - Estimate probe count and bake time.
 - **Bake Probes** - Start the bake.
 

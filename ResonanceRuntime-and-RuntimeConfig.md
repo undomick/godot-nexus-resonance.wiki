@@ -10,9 +10,9 @@
 
 ## ResonanceRuntime (Node)
 
-Add via **Add Child Node**, then search **ResonanceRuntime** (global script class with icon). Assign a ResonanceRuntimeConfig resource (create new or link existing) for runtime settings.
+Add via **Add Child Node** → **ResonanceRuntime** (global GDScript class `class_name ResonanceRuntime` on `resonance_runtime.gd`, extends `Node`; not a GDExtension type). Assign a ResonanceRuntimeConfig resource (create new or link existing) for runtime settings.
 
-**Inspector documentation button shows Node?** The scene node’s **type** must be **ResonanceRuntime**, not **Node** with only the script attached. Older scenes or `add_custom_type` nodes often saved as `Node`. Fix: select the node → **right‑click** → **Change Type…** → **ResonanceRuntime** (or recreate the node). Until then, `get_class()` stays `Node` and the editor opens **Node** help.
+**Inspector documentation:** With the global class, the node type is **ResonanceRuntime** and help targets the addon class docs. Older scenes that used only a native GDExtension shell without the script should **Change Type…** → **ResonanceRuntime** or add the script from `addons/nexus_resonance/scripts/resonance_runtime.gd`.
 
 ### Properties
 
@@ -53,6 +53,13 @@ Create or link in ResonanceRuntime node. Structure aligned with Steam Audio Sett
 |--------|------------|-------------|
 | `reflection_type_changed` | `new_type: int` | Emitted when reflection_type changes. |
 | `pathing_enabled_changed` | `enabled: bool` | Emitted when pathing_enabled changes. |
+
+### Output & Routing
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `bus` | StringName | Master | Default Godot bus for Direct + Pathing when a player uses **Use Global** for its output bus. Empty = Master. |
+| `reverb_bus_name` | StringName | ResonanceReverb | Bus that hosts `ResonanceAudioEffect` (convolution / TAN wet path) and the activator. Empty = ResonanceReverb. Godot send for this bus follows `bus` (same as Direct + Pathing). |
 
 ### HRTF Settings
 
@@ -138,15 +145,14 @@ Inspector groups **Reflections** and **Advanced** (for `scene_type`, OpenCL, and
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `reverb_transmission_amount` | float | 1.0 | How much transmission damps reverb (0–1). 0 = no damping. 1 = full damping (reverb scaled by wall transparency). |
+| `reverb_transmission_amount` | float | 1.0 | How much transmission damps reverb (0–1). 0 = no damping. 1 = full damping (reverb scaled by wall transparency). Only consulted for **Baked Reverb** paths when `apply_occlusion_to_baked_reflections` is enabled; realtime and STATICSOURCE/STATICLISTENER already encode source→listener occlusion in their IRs. |
+| `apply_occlusion_to_baked_reflections` | bool | false | **Opt-in.** When on, Baked Reverb sources scale their wet reflection input by the direct-path `occlusion × transmission` factor. Off by default because direct-line occlusion cannot distinguish "source around a corner in the same open room" (realtime convolution stays loud) from "source truly sealed away", so turning it on silences legitimate around-corner reverb. Prefer per-source `reflections_type = Realtime` or the STATICSOURCE bake workflow for correct outdoor-to-indoor reflections. No effect on realtime, STATICSOURCE or STATICLISTENER paths. See [Baked Reflections and Outdoor Sources](../docs/baked-reflections-and-outdoor-sources.md). |
 
 ### Physics
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
 | `transmission_type` | int | 1 | **FreqIndependent (0)** / **FreqDependent (1)** = Steam Audio `IPLTransmissionType` on the **direct effect** (one blended transmission coefficient vs low/mid/high). Does not implement “softer” edges between materials or a volumetric transmission model. See [Transmission vs occlusion (Steam Audio)](#transmission-vs-occlusion-steam-audio). |
-| `geometry_update_throttle` | int | 4 | Throttle dynamic geometry transform updates (1–16). Reduces CPU with animated objects. |
-| `simulation_tick_throttle` | int | 1 | Throttle simulation tick: run audio simulation every Nth frame (1–8). |
 
 ### Debug
 
@@ -199,6 +205,12 @@ Aligned with Steam Audio / Unity **Scene Type** documentation: **Default** runs 
 On Android/iOS, setting `scene_type` to **Embree** still attempts init; when it fails, you get a warning and **Default** is used—setting **Default (0)** explicitly avoids the failed init attempt.
 
 **TrueAudio Next** (`reflection_type` = TAN) requires AMD GPU + OpenCL and is not a mobile target.
+
+### Advanced evaluation: `iplOpenCLDeviceCreateFromExisting` and Linux GPU
+
+Steam Audio exposes `iplOpenCLDeviceCreateFromExisting(context, convolutionQueue, irUpdateQueue, device)` so the host can supply existing OpenCL command queues instead of using `iplOpenCLDeviceListCreate` / `iplOpenCLDeviceCreate`. Nexus Resonance does **not** call this API: Godot does not expose OpenCL queues to GDExtension, and wiring raw `cl_command_queue` handles from another engine module would require a dedicated bridge and clear ownership/lifetime rules.
+
+**Linux GPU (Radeon Rays / OpenCL off Windows x64):** Official Steam Audio / Unity guidance treats Radeon Rays as Windows 64-bit–oriented. The Nexus layer intentionally avoids OpenCL device setup on non-Windows hosts when Radeon Rays or TAN is requested (`resonance_steam_audio_context.cpp`) and falls back to Default tracing / Convolution to limit driver instability. Turning on Linux OpenCL for Radeon Rays would be an **explicit opt-in experiment** (narrow or remove the OS guard, then validate baking, realtime sim, and failure modes on AMDGPU/ROCm and other stacks)—not a default change until that matrix is covered.
 
 ---
 

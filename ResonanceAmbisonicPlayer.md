@@ -12,9 +12,8 @@ ResonanceAmbisonicPlayer is a higher-order Ambisonics player with HRTF decode. I
 
 Assign a **ResonanceAmbisonicInternalStream** to the `stream` property. The internal stream provides:
 
-- **channel_streams** – Array of AudioStream resources, one per Ambisonic channel. Order: ACN/SN3D (W,Y,Z,X,V,T,R,S,U,K,L,M,N,O,P,Q).
-- **ambisonic_order** – 1, 2, or 3.
-- **stream_w, stream_y, stream_z, stream_x** – Legacy properties for first-order only.
+- **ambisonic_order** – Inspector enum: 1st (4 channels), 2nd (9), or 3rd (16). Changing order resizes **channel_streams** to match.
+- **channel_streams** – Array of AudioStream resources, one per Ambisonic channel (length always `(order+1)²`). Order: ACN/SN3D (W,Y,Z,X,V,T,R,S,U,K,L,M,N,O,P,Q).
 
 ## Properties
 

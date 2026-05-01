@@ -35,11 +35,21 @@
 - `directivity_weight`: 0 = Omnidirectional, 1 = Dipole (figure-8).
 - `directivity_power`: Sharpness (0–4). 0 = broad cone, 4 = narrow beam.
 
+### Directivity Gizmo
+
+- Single toggle `show_directivity_gizmo` on the ResonancePlayer node controls visibility in both the editor Scene viewport and the running scene. `true` = shown everywhere, `false` = hidden everywhere. Independent from the Debug HUD toggles in ResonanceServer.
+- Wireframe style: amber dipole polar curve for Simulation Defined, cyan unit sphere + forward arrow for Omni or User Defined. The gizmo automatically refreshes when `player_config` or any of the directivity fields (`directivity_enabled`, `directivity_input`, `directivity_weight`, `directivity_power`, `directivity_value`) change.
+- Shape comes from the static helper `ResonancePlayer.build_directivity_gizmo_lines(enabled, input_mode, weight, power, user_value, size)`. The same function backs both the editor gizmo and the runtime drawer, so the two match exactly. Pass size in meters (default used internally: `1.0`).
+
 ### Pathing Probe Volume
 
 - `pathing_probe_volume` lets you assign a specific Probe Volume for path finding.
 - If empty, the first loaded volume with pathing data is used.
 - Use when multiple Probe Volumes exist and you want a source to use a specific one.
+
+### AnimationPlayer (audio)
+
+Godot’s **Audio Clips** track (`Animation.TYPE_AUDIO`) uses `AudioStreamPolyphonic`. Returning a `ResonanceStreamPlayback` for that stream **crashes on Windows** (before playback starts). The extension keeps **native** polyphonic playback (dry for Steam). For Steam, enable **`convert_animation_audio_tracks_at_runtime`** on the `ResonancePlayer`, or use **Call Method** → `play_animation_audio_clip`, or **Convert Animation Audio Tracks…** / **Auto-Convert on Save**. The batch converter skips tracks with **use blend** (warning in Output).
 
 ### Perspective Correction
 
@@ -84,8 +94,8 @@ Per-source configuration. Create or link in ResonancePlayer. Save as .tres for r
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `reverb_bus_override` | int | -1 | **Use Global (-1)** = use ResonanceRuntimeConfig.reverb_bus_name. **Custom (0)** = use reverb_bus_name below. Note: Convolution mode uses a global reverb bus; per-source override applies when supported. |
-| `reverb_bus_name` | StringName | ResonanceReverb | Bus for reverb when reverb_bus_override is Custom. Type bus name (must exist in Audio Bus Layout). |
+| `reverb_bus_override` | int | -1 | **Use Global (-1)** = use ResonanceRuntimeConfig.reverb_bus_name. **Custom (0)** = use `reverb_bus_name`. **Parametric/Hybrid:** split wet uses that bus when it differs from dry. **Convolution/TAN:** one global reflection mixer on the runtime reverb bus (no per-source convolution tap via this field). |
+| `reverb_bus_name` | StringName | ResonanceReverb | **Parametric/Hybrid:** wet split destination when it differs from the dry bus. **Convolution/TAN:** not used for separate mixers; runtime reverb bus send follows `ResonanceRuntimeConfig.bus`. |
 | `direct_binaural_override` | int | -1 | Per-source binaural override. **Use Global (-1)** = follow RuntimeConfig.reverb_binaural. **Disabled (0)** = panning. **Enabled (1)** = force HRTF. |
 | `spatial_blend` | float | 1.0 | Blend between unspatialized (0) and fully 3D spatialized (1). Diegetic vs. non-diegetic mix. |
 | `use_ambisonics_encode` | bool | false | Encode point source to Ambisonics before binaural. For Ambisonic mix scenarios. Usually leave disabled. |
@@ -151,3 +161,7 @@ Changes to `direct_mix_level`, `reflections_mix_level`, and `pathing_mix_level` 
 - Use `player_config` = null for simple 3D sources that don't need occlusion/reverb.
 - Set runtime defaults on `ResonanceRuntimeConfig` and use **Use Global** on players when possible. Enable find-alternate-paths only when needed (heavy CPU).
 - Save ResonancePlayerConfig as .tres to reuse across multiple sources (e.g. "footsteps.tres", "gunfire.tres").
+
+## Override propagation latency
+
+Per-player overrides (`occlusion_method_override`, `reverb_transmission_amount_override`, NodePaths for pathing probe volume, `current_baked_source`, etc.) are read from a config cache on the player and refreshed every `kConfigCacheRefreshInterval` (15 frames at 60 FPS, ~250 ms). Changes you make to a `ResonancePlayerConfig` resource therefore become audible within a few hundred milliseconds, not on the next mix block. If you need a sub-frame switch, replace the `player_config` Ref outright (assignment forces a fresh cache fill on the next mix). Globals (`reverb_transmission_amount`, `apply_distance_curve_to_reflections`, `apply_occlusion_to_baked_reflections`) are always read live from `ResonanceServer` and have no cache delay.

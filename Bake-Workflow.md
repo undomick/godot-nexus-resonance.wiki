@@ -6,7 +6,7 @@ The Nexus Resonance bake pipeline runs in a fixed order. Probes (reflections) mu
 
 1. **Bake Probes (Reflections)** - Required first. Samples reverb at probe positions. Requires ResonanceGeometry on MeshInstance3Ds. Saves to the Probe Data resource on the volume.
 2. **Bake Pathing** - Optional. Enables multi-path sound around obstacles. Run after Bake Probes.
-3. **Bake Static Source / Static Listener** - Optional. For static sound sources or listener positions. Add NodePaths to the volume's `bake_sources` and `bake_listeners` arrays (Bake Targets).
+3. **Bake Static Source / Static Listener** - Optional. For static sound sources or listener positions. Add NodePaths to the volume's `bake_sources` and `bake_listeners` arrays (Bake Targets). Every valid entry produces a dedicated STATICSOURCE/STATICLISTENER IR layer, so you can bake several fixed outdoor emitters (e.g. rain, thunder) into the same probe volume for physically correct indoor reflections. See [Baked Reflections and Outdoor Sources](../docs/baked-reflections-and-outdoor-sources.md).
 
 ## Toolbar Buttons
 

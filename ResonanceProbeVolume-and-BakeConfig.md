@@ -15,15 +15,15 @@
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
 | `bake_config` | ResonanceBakeConfig | null | Per-volume bake configuration. When null, a default config is used. Assign for reflection type, pathing, static source/listener, and quality settings. |
-| `probe_data` | ResonanceProbeData | auto-created | Resource storing baked probe data. Auto-created if empty. Save the scene after baking. Required for reverb at runtime. |
+| `probe_data` | ResonanceProbeData | auto-created | Resource storing baked probe data. Auto-created if empty. Save the scene after baking. Required for reverb at runtime. Default external path: `<scene>_<node_path>_batch.tres` or `.res` (see **Project Settings → Nexus → Resonance → Export → Probe data format**). |
 | `region_size` | Vector3 | (10, 4, 10) | Size of the probe volume in meters (X, Y, Z). Probes are placed inside this box. |
 | `generation_type` | int | 1 | **Centroid (0)** = single probe at center. **Uniform Floor (1)** = probes on horizontal plane. **Volume (2)** = 3D grid filling the box. |
 | `spacing` | float | 2.0 | Distance (meters) between probes. Smaller = more probes, higher quality, longer bake time. |
 | `height_above_floor` | float | 1.5 | Height (meters) of the probe plane for Uniform Floor mode. Ear height is typically 1.2–1.5. |
 | `show_probes` | bool | true | Show probe spheres in the viewport when a ResonanceProbeVolume is selected. Purely visual; does not affect bake or runtime. |
 | `viz_probe_scale` | float | 1.0 | Scale of the probe sphere visualization in the editor. Does not affect bake or runtime. |
-| `bake_sources` | Array | [] | Array of NodePaths to ResonancePlayer nodes to bake as Static Source. First valid entry is used. Configure Static Source in bake_config. |
-| `bake_listeners` | Array | [] | Array of NodePaths to ResonanceListener nodes to bake as Static Listener. First valid entry is used. Configure Static Listener in bake_config. |
+| `bake_sources` | Array | [] | Array of NodePaths to ResonancePlayer nodes to bake as Static Source. Every valid entry produces one STATICSOURCE pass so multiple fixed outdoor emitters (e.g. rain, thunder) get position-dependent IRs that respect source→listener walls. Configure Static Source in bake_config. |
+| `bake_listeners` | Array | [] | Array of NodePaths to ResonanceListener nodes to bake as Static Listener. Every valid entry produces one STATICLISTENER pass. Configure Static Listener in bake_config. |
 | `bake_influence_radius` | float | 10000.0 | Influence radius (meters) for Static Source and Static Listener when the referenced node has no custom radius. |
 
 ### Probe Layout
@@ -36,14 +36,34 @@
 
 | Method | Description |
 |--------|-------------|
-| `bake_probes()` | Bakes reflection probes for this volume. Uses bake_config or Project Settings. Run from editor toolbar when volume is selected. |
-| `bake_probes_with_floor_points(points: PackedVector3Array)` | Bakes probes at pre-computed floor raycast points. Call from worker thread; generate points via `generate_probes_on_floor_raycast()` on main thread. |
+| `bake_probes()` | **Deprecated, scheduled for removal in 1.0.** Reflection-only bake. Use `ResonanceBakeRunner.run_bake([volume])` instead, see "Deprecated: native bake API" below. |
+| `bake_probes_with_floor_points(points: PackedVector3Array)` | **Deprecated, scheduled for removal in 1.0.** Reflection-only bake at pre-computed floor raycast points. Use `ResonanceBakeRunner.run_bake([volume])` instead. |
 | `generate_probes_on_floor_raycast()` | For Uniform Floor: raycast down onto collision geometry. Returns probe positions. Requires CollisionShape3D on floor. Must be called from main thread. |
 | `reload_probe_batch()` | Reloads probe data from the probe_data resource into the server. Call after pathing or static listener/source bake to apply updated data without restarting. |
 
 ### Note on Deletion
 
 Deleting a probe volume that is still referenced by `ResonancePlayer.pathing_probe_volume` can trigger a Godot engine error. Clear `pathing_probe_volume` manually before deleting, or use **Project → Tools → Nexus Resonance → Unlink Probe Volume References**.
+
+### Deprecated: native bake API
+
+`ResonanceProbeVolume.bake_probes()` and `bake_probes_with_floor_points()` are deprecated and scheduled for removal in 1.0. They run only the reflection layer and skip:
+
+- pathing bake,
+- static source / static listener bakes,
+- automatic re-export of stale `ResonanceStaticScene` assets,
+- undo backup of the previous probe data,
+- `static_scene_params_hash` / `static_source_params_hash` / `static_listener_params_hash` bookkeeping (the inspector will report `Outdated` afterwards).
+
+Calling either method now emits a deprecation warning. The supported entry point is `ResonanceBakeRunner.run_bake([volume])`, used by the inspector bake button and **Project → Tools → Nexus Resonance → Bake**. It performs the full pipeline and updates all bookkeeping hashes.
+
+### Probe positions are world-fixed after bake
+
+`iplProbeBatchSave` stores absolute positions, so moving or scaling a `ResonanceProbeVolume` after baking does *not* relocate the probes - the volume bounds get out of sync with the probes serving its area. Re-bake after any transform change, or keep the volume static and reposition by re-baking with the new transform.
+
+### Threading parameter is intentionally not in the bake hash
+
+`bake_num_threads` is fed to the C++ baker but excluded from `_get_bake_params_hash()` because it only affects bake duration, not the resulting probe data. Switching threads alone does not mark a volume `Outdated`.
 
 ---
 
@@ -92,9 +112,11 @@ Deleting a probe volume that is still referenced by `ResonancePlayer.pathing_pro
 
 ## bake_sources and bake_listeners
 
-- **bake_sources**: Array of NodePaths to ResonancePlayer nodes. First valid entry is used when `static_source_enabled` is true.
-- **bake_listeners**: Array of NodePaths to ResonanceListener nodes. First valid entry is used when `static_listener_enabled` is true.
+- **bake_sources**: Array of NodePaths to ResonancePlayer nodes. The bake pipeline issues one STATICSOURCE pass per valid entry when `static_source_enabled` is true, so you can bake several fixed outdoor emitters (e.g. rain + thunder) into the same probe volume.
+- **bake_listeners**: Array of NodePaths to ResonanceListener nodes. One STATICLISTENER pass per valid entry when `static_listener_enabled` is true.
 - Static Source/Listener bakes add baked direct/response at the referenced node's position at bake time.
+- Pair with `reflections_type = Baked Static Source` (or `Baked Static Listener`) on the player and point `current_baked_source` / `current_baked_listener` at the same node to select the matching IR at runtime.
+- See [Baked Reflections and Outdoor Sources](../docs/baked-reflections-and-outdoor-sources.md) for the full workflow for fixing outdoor sounds leaking through walls.
 
 ---
 

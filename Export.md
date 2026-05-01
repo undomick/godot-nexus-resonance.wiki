@@ -211,8 +211,7 @@ Behavior matches Steam Audio Unity: **Real Time Rays** work on Android using the
    - Do **not** rely on **TrueAudio Next** (`reflection_type` = TAN) on Android.
 2. **Performance tuning** (same resource):
    - Lower **`simulation_cpu_cores_percent`** if the device thermals or audio glitches.
-   - Increase **`simulation_tick_throttle`** (e.g. 2–4) or **`simulation_update_interval`** (e.g. 0.1–0.2 s) to spread simulation cost.
-   - Increase **`geometry_update_throttle`** if you use **ResonanceDynamicGeometry** (doors, props).
+   - Increase **`simulation_update_interval`** (e.g. 0.15–0.25 s), **`reflections_sim_update_interval`** / **`pathing_sim_update_interval`**, or **`dynamic_scene_commit_min_interval`** for dynamic geometry to spread simulation / scene-commit cost (same intent as Steam Audio Unity’s **Simulation Update Interval**—no separate frame “tick throttle”).
    - Prefer **Parametric** or lower **`ambisonic_order`** for reflection rendering if CPU-bound.
 3. **Baking alternative:** For heavy scenes, use **`realtime_rays` = Baked Only (0)** and bake probes (see [Bake Workflow](Bake-Workflow)); this avoids realtime ray cost entirely on device.
 
